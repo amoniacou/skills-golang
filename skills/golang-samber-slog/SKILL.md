@@ -47,7 +47,6 @@ metadata:
       slog-quickwit: "0.3.4"
       slog-rollbar: "2.7.4"
       slog-mock: "0.1.0"
-allowed-tools: Read Edit Write Glob Grep Bash(go:*) Bash(golangci-lint:*) Bash(git:*) Agent WebFetch mcp__context7__resolve-library-id mcp__context7__query-docs AskUserQuestion Bash(godig:*) Bash(gopls:*) LSP mcp__gopls__*
 paths:
   - "**/*.go"
 ---

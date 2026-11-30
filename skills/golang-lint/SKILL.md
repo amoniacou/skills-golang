@@ -18,7 +18,6 @@ metadata:
       - kind: brew
         formula: golangci-lint
         bins: [golangci-lint]
-allowed-tools: Read Edit Write Glob Grep Bash(go:*) Bash(golangci-lint:*) Bash(git:*) Agent
 paths:
   - "**/*.go"
   - ".golangci.yml"

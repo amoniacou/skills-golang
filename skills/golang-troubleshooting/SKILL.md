@@ -18,7 +18,6 @@ metadata:
       - kind: go
         package: github.com/go-delve/delve/cmd/dlv@latest
         bins: [dlv]
-allowed-tools: Read Edit Write Glob Grep Bash(go:*) Bash(golangci-lint:*) Bash(git:*) Bash(dlv:*) Agent WebFetch WebSearch AskUserQuestion
 paths:
   - "**/*.go"
 ---

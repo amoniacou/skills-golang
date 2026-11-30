@@ -19,7 +19,6 @@ metadata:
         package: golang.org/x/tools/gopls@latest
         bins: [gopls]
     skill-library-version: "0.22.0"
-allowed-tools: Read Edit Write Glob Grep Bash(go:*) Bash(golangci-lint:*) Bash(git:*) Agent Bash(gopls:*) LSP mcp__gopls__*
 paths:
   - "**/*.go"
 ---
