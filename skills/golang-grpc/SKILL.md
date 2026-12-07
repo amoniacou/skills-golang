@@ -5,11 +5,11 @@ user-invocable: true
 license: MIT
 compatibility: Designed for Claude Code, Codex or similar harness, and for projects using Golang.
 metadata:
-  author: samber
-  version: "1.2.2"
+  author: Amoniac (based on samber)
+  version: "1.3.0"
   openclaw:
     emoji: "🌐"
-    homepage: https://github.com/samber/cc-skills-golang
+    homepage: https://github.com/amoniacou/skills-golang
     requires:
       bins:
         - go
@@ -18,8 +18,6 @@ metadata:
       - kind: brew
         formula: protobuf
         bins: [protoc]
-paths:
-  - "**/*.go"
 ---
 
 **Persona:** You are a Go distributed systems engineer. You design gRPC services for correctness and operability — proper status codes, deadlines, interceptors, and graceful shutdown matter as much as the happy path.
@@ -41,8 +39,8 @@ Treat gRPC as a pure transport layer — keep it separate from business logic. T
 
 This skill is not exhaustive — refer to library documentation and code examples for more information:
 
-- For Go package docs, symbols, versions, importers, and known vulnerabilities, → See `samber/cc-skills-golang@golang-pkg-go-dev` skill (`godig`), preferred over Context7 for Go package facts.
-- To navigate this library's usage in your own code (definitions, call sites, diagnostics), → See `samber/cc-skills-golang@golang-gopls` skill (`gopls`).
+- For Go package docs, symbols, versions, importers, and known vulnerabilities, → See `amoniac/skills-golang@golang-pkg-go-dev` skill (`godig`), preferred over Context7 for Go package facts.
+- To navigate this library's usage in your own code (definitions, call sites, diagnostics), → See `amoniac/skills-golang@golang-gopls` skill (`gopls`).
 - Context7 remains a fallback for docs not indexed on pkg.go.dev.
 
 ## Quick Reference
@@ -220,7 +218,7 @@ Most services do not need connection pooling — profile before adding complexit
 
 ## Cross-References
 
-- → See `samber/cc-skills-golang@golang-context` skill for deadline and cancellation patterns
-- → See `samber/cc-skills-golang@golang-error-handling` skill for gRPC error to Go error mapping
-- → See `samber/cc-skills-golang@golang-observability` skill for gRPC interceptors (logging, tracing, metrics)
-- → See `samber/cc-skills-golang@golang-testing` skill for gRPC testing with bufconn
+- → See `amoniac/skills-golang@golang-context` skill for deadline and cancellation patterns
+- → See `amoniac/skills-golang@golang-error-handling` skill for gRPC error to Go error mapping
+- → See `amoniac/skills-golang@golang-observability` skill for gRPC interceptors (logging, tracing, metrics)
+- → See `amoniac/skills-golang@golang-testing` skill for gRPC testing with bufconn

@@ -1,6 +1,6 @@
 # Structured Logging with `slog`
 
-→ See `samber/cc-skills-golang@golang-error-handling` skill for the single handling rule.
+→ See `amoniac/skills-golang@golang-error-handling` skill for the single handling rule.
 
 ## Table of Contents
 
@@ -11,7 +11,7 @@
 - [Logging with Context](#logging-with-context)
 - [Adding Request-Scoped Attributes](#adding-request-scoped-attributes)
 - [Log Sinks and the `slog` Ecosystem](#log-sinks-and-the-slog-ecosystem)
-- [Migrating from zap / logrus / zerolog](#migrating-from-zap--logrus--zerolog)
+- [Projects with Another Logger](#projects-with-another-logger)
 - [Common Logging Mistakes](#common-logging-mistakes)
 
 ## Why Structured Logging
@@ -32,19 +32,23 @@ slog.Error("user creation failed",
 
 ## Handler Setup
 
+Set up the logger in one place at startup. The level and the format come from a flag or an environment variable. JSON is the default: log collectors split a plain-text multiline record (a stack trace) into separate records. Text is for local work.
+
 ```go
-// Production MUST use JSON — because plain-text multiline logs (eg. stack traces) would be split into separate records by log collectors
-logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
-    Level: slog.LevelInfo,
-}))
-
-// Development — human-readable text
-logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{
-    Level: slog.LevelDebug,
-}))
-
-slog.SetDefault(logger)
+func NewLogger(w io.Writer, level slog.Level, format string) (*slog.Logger, error) {
+    opts := &slog.HandlerOptions{Level: level}
+    switch format {
+    case "", "json":
+        return slog.New(slog.NewJSONHandler(w, opts)), nil
+    case "text":
+        return slog.New(slog.NewTextHandler(w, opts)), nil
+    default:
+        return nil, fmt.Errorf("log format %q is not json or text", format)
+    }
+}
 ```
+
+Call it once in `main` and pass the result to `slog.SetDefault`.
 
 ## Log Levels
 
@@ -129,54 +133,16 @@ func LoggingMiddleware(next http.Handler) http.Handler {
 - [samber/slog-nats](https://github.com/samber/slog-nats) — send logs to NATS
 - [samber/slog-syslog](https://github.com/samber/slog-syslog) — send logs to syslog
 - [samber/slog-fluentd](https://github.com/samber/slog-fluentd) — send logs to Fluentd
-- [samber/slog-logrus](https://github.com/samber/slog-logrus) — bridge to Logrus
-- [samber/slog-zap](https://github.com/samber/slog-zap) — bridge to Zap
-- [samber/slog-zerolog](https://github.com/samber/slog-zerolog) — bridge to Zerolog
 - [samber/slog-slack](https://github.com/samber/slog-slack) — send critical logs to Slack
 
-## Migrating from zap / logrus / zerolog
+## Projects with Another Logger
 
-`log/slog` is the standard library logger since Go 1.21. If the project uses `zap`, `logrus`, or `zerolog`, migrate to `slog` — it has a stable API, broad ecosystem support, and eliminates an unnecessary dependency.
+Keep the structured logger that the project already has (`zerolog`, `zap`, `logrus`), and write new log calls with it. Migrate to `log/slog` only when the developer asks for it.
 
-**Step 1: Bridge** — route `slog` output through the existing logger so you can migrate call sites incrementally without changing log output:
-
-```go
-// Example: bridge slog → zap (same pattern for logrus/zerolog)
-import slogzap "github.com/samber/slog-zap/v2"
-
-zapLogger, _ := zap.NewProduction()
-slog.SetDefault(slog.New(
-    slogzap.Option{Level: slog.LevelInfo, Logger: zapLogger}.NewZapHandler(),
-))
-```
-
-Available bridges: [samber/slog-zap](https://github.com/samber/slog-zap), [samber/slog-logrus](https://github.com/samber/slog-logrus), [samber/slog-zerolog](https://github.com/samber/slog-zerolog)
-
-**Step 2: Replace call sites** — change all logger calls to `slog`:
+The rules above stay the same for that logger: JSON by default, one setup at startup, a static message with the variable data as fields.
 
 ```go
-// zap → slog
-// Before: zap.L().Info("order created", zap.String("order_id", id))
-// After:
-slog.Info("order created", "order_id", id)
-
-// logrus → slog
-// Before: logrus.WithField("order_id", id).Info("order created")
-// After:
-slog.Info("order created", "order_id", id)
-
-// zerolog → slog
-// Before: log.Info().Str("order_id", id).Msg("order created")
-// After:
-slog.Info("order created", "order_id", id)
-```
-
-**Step 3: Remove the bridge** — once all call sites are migrated, replace the bridge handler with a native `slog` handler and remove the old logger dependency:
-
-```go
-slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
-    Level: slog.LevelInfo,
-})))
+log.Info().Str("order_id", id).Msg("order created")
 ```
 
 ## Common Logging Mistakes

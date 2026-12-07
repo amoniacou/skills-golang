@@ -15,7 +15,9 @@
 
 ## When to Use
 
-Apply clean architecture when you need strong separation between business logic and infrastructure — typically medium-to-large services (2K+ lines) where testability, framework independence, and clear dependency direction matter. Do NOT use for small CLI tools or scripts.
+Apply clean architecture when you need strong separation between business logic and infrastructure, and framework independence and a clear dependency direction matter. Do NOT use for small CLI tools or scripts.
+
+Use it only when the developer asks for it. Add an interface (a port) only for a second real implementation or a third-party service — an interface with one implementation, which only a mock replaces, adds a layer and proves nothing.
 
 ## The Dependency Rule
 
@@ -187,4 +189,4 @@ Interfaces live where they are consumed, not where they are implemented. The `us
 
 ## Wiring
 
-All dependency construction happens in `cmd/server/main.go`. → See `samber/cc-skills-golang@golang-dependency-injection` skill for DI library alternatives.
+All dependency construction happens in `cmd/server/main.go`. → See `amoniac/skills-golang@golang-dependency-injection` skill for DI library alternatives.

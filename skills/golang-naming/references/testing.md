@@ -2,7 +2,7 @@
 
 ## Test Functions
 
-Test functions follow `Test` + the name of what is being tested. Use underscores for subcases.
+A test function is `Test` + the subject. The part after the underscore, the subtest name or the Ginkgo `It` text states the behavior: `TestConsumer_UnhealthyWhenChannelClosed`, `It("is unhealthy once the subscription channel is gone")`. Do not number tests (`TestHealth2`).
 
 ```go
 func TestParseToken(t *testing.T) { ... }

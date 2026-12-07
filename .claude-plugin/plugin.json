@@ -1,13 +1,13 @@
 {
-    "name": "cc-skills-golang",
-    "description": "AI Agent Skills for production-ready Go projects",
-    "version": "2.0.1",
+    "name": "skills-golang",
+    "description": "AI Agent Skills for production-ready Go projects. Based on samber/cc-skills-golang by Samuel Berthe.",
+    "version": "3.0.0",
     "author": {
-        "name": "Samuel Berthe",
-        "email": "hey@samuel-berthe.fr"
+        "name": "Amoniac",
+        "url": "https://github.com/amoniacou"
     },
-    "homepage": "https://github.com/samber/cc-skills-golang",
-    "repository": "https://github.com/samber/cc-skills-golang",
+    "homepage": "https://github.com/amoniacou/skills-golang",
+    "repository": "https://github.com/amoniacou/skills-golang",
     "license": "MIT",
     "icon": "./assets/cc-skills-golang-logo-512.png",
     "keywords": [

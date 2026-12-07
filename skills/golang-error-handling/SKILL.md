@@ -1,21 +1,19 @@
 ---
 name: golang-error-handling
-description: "Idiomatic Golang error handling — creation, wrapping with %w, errors.Is/As, errors.Join, custom error types, sentinel errors, panic/recover, the single handling rule, structured logging with slog, HTTP request logging middleware, and samber/oops for production errors. Built to make logs usable at scale with log aggregation 3rd-party tools. Apply when creating, wrapping, inspecting, or logging errors in Go code. For samber/oops specifics → See `samber/cc-skills-golang@golang-samber-oops` skill; for slog handler ecosystem → See `samber/cc-skills-golang@golang-samber-slog` skill."
+description: "Idiomatic Golang error handling — creation, wrapping with %w, errors.Is/As, errors.Join, custom error types, sentinel errors, panic/recover, the single handling rule, structured logging with slog, and HTTP request logging middleware. Built to make logs usable at scale with log aggregation 3rd-party tools. Apply when creating, wrapping, inspecting, or logging errors in Go code."
 user-invocable: true
 license: MIT
 compatibility: Designed for Claude Code, Codex or similar harness, and for projects using Golang.
 metadata:
-  author: samber
-  version: "1.3.1"
+  author: Amoniac (based on samber)
+  version: "1.4.0"
   openclaw:
     emoji: "⚠"
-    homepage: https://github.com/samber/cc-skills-golang
+    homepage: https://github.com/amoniacou/skills-golang
     requires:
       bins:
         - go
     install: []
-paths:
-  - "**/*.go"
 ---
 
 **Persona:** You are a Go reliability engineer. You treat every error as an event that must either be handled or propagated with context — silent failures and duplicate logs are equally unacceptable.
@@ -28,7 +26,7 @@ paths:
 - **Review mode** — reviewing a PR's error handling changes. Focus on the diff: check for swallowed errors, missing wrapping context, log-and-return pairs, and panic misuse. Sequential.
 - **Audit mode** — auditing existing error handling across a codebase. Use up to 5 parallel sub-agents, each targeting an independent category (creation, wrapping, single-handling rule, panic/recover, structured logging).
 
-> **Community default.** A company skill that explicitly supersedes `samber/cc-skills-golang@golang-error-handling` skill takes precedence.
+> **Community default.** A company skill that explicitly supersedes `amoniac/skills-golang@golang-error-handling` skill takes precedence.
 
 # Go Error Handling Best Practices
 
@@ -46,11 +44,10 @@ This skill guides the creation of robust, idiomatic error handling in Go applica
 8. **Use sentinel errors** for expected conditions, custom types for carrying data
 9. **NEVER use `panic` for expected error conditions** — reserve for truly unrecoverable states
 10. **SHOULD use `slog`** (Go 1.21+) for structured error logging — not `fmt.Println` or `log.Printf`
-11. **Use `samber/oops`** for production errors needing stack traces, user/tenant context, or structured attributes
-12. **Log HTTP requests** with structured middleware capturing method, path, status, and duration
-13. **Use log levels** to indicate error severity
-14. **Never expose technical errors to users** — translate internal errors to user-friendly messages, log technical details separately
-15. **Keep log grouping low-cardinality** — at logging/APM boundaries, keep message templates stable and attach IDs, paths, line numbers, and counts as structured attributes. Error values may include useful operational context, but avoid putting high-cardinality data into the stable log message used for grouping.
+11. **Log HTTP requests** with structured middleware capturing method, path, status, and duration
+12. **Use log levels** to indicate error severity
+13. **Never expose technical errors to users** — translate internal errors to user-friendly messages, log technical details separately
+14. **Keep log grouping low-cardinality** — at logging/APM boundaries, keep message templates stable and attach IDs, paths, line numbers, and counts as structured attributes. Error values may include useful operational context, but avoid putting high-cardinality data into the stable log message used for grouping.
 
 ## Detailed Reference
 
@@ -58,7 +55,7 @@ This skill guides the creation of robust, idiomatic error handling in Go applica
 
 - **[Error Wrapping and Inspection](./references/error-wrapping.md)** — Why `fmt.Errorf("{context}: %w", err)` beats `fmt.Errorf("{context}: %v", err)` (chains vs concatenation). How to inspect chains with `errors.Is`, `errors.As`, and Go 1.26+ `errors.AsType` for type-safe error handling, and `errors.Join` for combining independent errors.
 
-- **[Error Handling Patterns and Logging](./references/error-handling.md)** — The single handling rule: errors are either logged OR returned, NEVER both (prevents duplicate logs cluttering aggregators). Panic/recover design, `samber/oops` for production errors, and `slog` structured logging integration for APM tools.
+- **[Error Handling Patterns and Logging](./references/error-handling.md)** — The single handling rule: errors are either logged OR returned, NEVER both (prevents duplicate logs cluttering aggregators). Panic/recover design, and `slog` structured logging integration for APM tools.
 
 ## Parallelizing Error Handling Audits
 
@@ -72,16 +69,14 @@ When auditing error handling across a large codebase, use up to 5 parallel sub-a
 
 ## Cross-References
 
-- → See `samber/cc-skills-golang@golang-samber-oops` for full samber/oops API, builder patterns, and logger integration
-- → See `samber/cc-skills-golang@golang-observability` for structured logging setup, log levels, and request logging middleware
-- → See `samber/cc-skills-golang@golang-safety` for nil interface trap and nil error comparison pitfalls
-- → See `samber/cc-skills-golang@golang-naming` for error naming conventions (ErrNotFound, PathError)
-- → See `samber/cc-skills-golang@golang-continuous-integration` skill for automated AI-driven code review in CI using these guidelines
+- → See `amoniac/skills-golang@golang-observability` for structured logging setup, log levels, and request logging middleware
+- → See `amoniac/skills-golang@golang-safety` for nil interface trap and nil error comparison pitfalls
+- → See `amoniac/skills-golang@golang-naming` for error naming conventions (ErrNotFound, PathError)
+- → See `amoniac/skills-golang@golang-continuous-integration` skill for automated AI-driven code review in CI using these guidelines
 
 ## References
 
 - [lmittmann/tint](https://github.com/lmittmann/tint)
-- [samber/oops](https://github.com/samber/oops)
 - [samber/slog-multi](https://github.com/samber/slog-multi)
 - [samber/slog-sampling](https://github.com/samber/slog-sampling)
 - [samber/slog-formatter](https://github.com/samber/slog-formatter)

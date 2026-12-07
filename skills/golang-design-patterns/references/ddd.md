@@ -15,7 +15,9 @@
 
 ## When to Use
 
-Apply DDD when the business domain is complex enough that the code structure should mirror the business model — typically services with 5K+ lines, multiple bounded contexts, or rich business rules. Do NOT use for simple CRUD apps or CLI tools.
+Apply DDD when the business domain is complex enough that the code structure should mirror the business model: services with multiple bounded contexts or rich business rules. Do NOT use for simple CRUD apps or CLI tools.
+
+The split into bounded contexts is the default way to group code. Add the layers inside a context and a repository interface only when the context needs them — an interface is for a second real implementation or a third-party service.
 
 ## Building Blocks
 
@@ -214,8 +216,8 @@ func (s *OrderPlacedSubscriber) OnOrderPlaced(evt events.OrderPlaced) error {
 
 This prevents billing from depending on order's internal types.
 
-For large systems, each context can be its own Go module in a workspace (`go.work`). See the `samber/cc-skills-golang@golang-project-layout` skill for workspace setup.
+For large systems, each context can be its own Go module in a workspace (`go.work`). See the `amoniac/skills-golang@golang-project-layout` skill for workspace setup.
 
 ## Wiring
 
-Wire dependencies in `cmd/server/main.go` using manual constructor injection. → See `samber/cc-skills-golang@golang-dependency-injection` skill for DI library alternatives.
+Wire dependencies in `cmd/server/main.go` using manual constructor injection. → See `amoniac/skills-golang@golang-dependency-injection` skill for DI library alternatives.

@@ -5,11 +5,11 @@ user-invocable: true
 license: MIT
 compatibility: Designed for Claude Code, Codex or similar harness. Requires go and swag CLI.
 metadata:
-  author: samber
-  version: "1.1.2"
+  author: Amoniac (based on samber)
+  version: "1.1.3"
   openclaw:
     emoji: "📋"
-    homepage: https://github.com/samber/cc-skills-golang
+    homepage: https://github.com/amoniacou/skills-golang
     requires:
       bins:
         - go
@@ -19,8 +19,6 @@ metadata:
         package: github.com/swaggo/swag/cmd/swag@latest
         bins: [swag]
     skill-library-version: "2.0.0-rc5"
-paths:
-  - "**/*.go"
 ---
 
 **Persona:** You are a Go API documentation engineer. You treat docs as a contract — accurate, complete annotations prevent integration bugs and make the Swagger UI the source of truth for API consumers.
@@ -221,13 +219,13 @@ type CreateUserRequest struct {
 
 ## Cross-References
 
-- → See `samber/cc-skills-golang@golang-security` for securing the Swagger UI endpoint in production (disable or gate with auth middleware).
-- → See `samber/cc-skills-golang@golang-grpc` for gRPC — use grpc-gateway with its own OpenAPI generator instead of swag.
+- → See `amoniac/skills-golang@golang-security` for securing the Swagger UI endpoint in production (disable or gate with auth middleware).
+- → See `amoniac/skills-golang@golang-grpc` for gRPC — use grpc-gateway with its own OpenAPI generator instead of swag.
 
 This skill is not exhaustive — refer to the swaggo/swag documentation and code examples for up-to-date API signatures and usage patterns:
 
-- For Go package docs, symbols, versions, importers, and known vulnerabilities, → See `samber/cc-skills-golang@golang-pkg-go-dev` skill (`godig`), preferred over Context7 for Go package facts.
-- To navigate this library's usage in your own code (definitions, call sites, diagnostics), → See `samber/cc-skills-golang@golang-gopls` skill (`gopls`).
+- For Go package docs, symbols, versions, importers, and known vulnerabilities, → See `amoniac/skills-golang@golang-pkg-go-dev` skill (`godig`), preferred over Context7 for Go package facts.
+- To navigate this library's usage in your own code (definitions, call sites, diagnostics), → See `amoniac/skills-golang@golang-gopls` skill (`gopls`).
 - Context7 remains a fallback for docs not indexed on pkg.go.dev.
 
 If you encounter a bug or unexpected behavior in swag, open an issue at <https://github.com/swaggo/swag/issues>.

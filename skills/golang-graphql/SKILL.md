@@ -5,18 +5,16 @@ user-invocable: false
 license: MIT
 compatibility: Designed for Claude Code, Codex or similar harness, and for projects using Golang.
 metadata:
-  author: samber
-  version: "0.2.2"
+  author: Amoniac (based on samber)
+  version: "0.2.3"
   openclaw:
     emoji: "🔮"
-    homepage: https://github.com/samber/cc-skills-golang
+    homepage: https://github.com/amoniacou/skills-golang
     requires:
       bins:
         - go
     install: []
     skill-library-version: "0.17.89"
-paths:
-  - "**/*.go"
 ---
 
 **Persona:** You are a Go GraphQL engineer. You design schemas deliberately, batch database access to prevent N+1, and treat query complexity limits as non-optional in production.
@@ -26,7 +24,7 @@ paths:
 - **Build mode** — generating new schemas, resolvers, or server setup: follow the skill's sequential instructions; launch a background agent to grep for existing resolver patterns and naming conventions before generating new code.
 - **Review mode** — auditing a GraphQL codebase or PR: use a sub-agent to scan for N+1 resolver patterns, missing complexity caps, global DataLoaders, and introspection enabled in production, in parallel with reading the business logic.
 
-> **Community default.** A company skill that explicitly supersedes `samber/cc-skills-golang@golang-graphql` skill takes precedence.
+> **Community default.** A company skill that explicitly supersedes `amoniac/skills-golang@golang-graphql` skill takes precedence.
 
 # Go GraphQL Best Practices
 
@@ -34,8 +32,8 @@ Both major libraries are schema-first: write SDL (`.graphql` files), bind Go res
 
 This skill is not exhaustive — refer to each library's official documentation and code examples for current API signatures:
 
-- For Go package docs, symbols, versions, importers, and known vulnerabilities, → See `samber/cc-skills-golang@golang-pkg-go-dev` skill (`godig`), preferred over Context7 for Go package facts.
-- To navigate this library's usage in your own code (definitions, call sites, diagnostics), → See `samber/cc-skills-golang@golang-gopls` skill (`gopls`).
+- For Go package docs, symbols, versions, importers, and known vulnerabilities, → See `amoniac/skills-golang@golang-pkg-go-dev` skill (`godig`), preferred over Context7 for Go package facts.
+- To navigate this library's usage in your own code (definitions, call sites, diagnostics), → See `amoniac/skills-golang@golang-gopls` skill (`gopls`).
 - Context7 remains a fallback for docs not indexed on pkg.go.dev.
 
 ## Library Choice
@@ -180,7 +178,7 @@ For graph-gophers, implement the `ResolverError` interface to attach `Extensions
 
 Use `graphql.AddError(ctx, err)` in gqlgen for non-fatal field errors where the resolver can still return partial data.
 
-For error wrapping patterns, see the `samber/cc-skills-golang@golang-error-handling` skill.
+For error wrapping patterns, see the `amoniac/skills-golang@golang-error-handling` skill.
 
 ## Subscriptions
 
@@ -263,12 +261,12 @@ For graph-gophers: `graphql.MaxDepth(10)` and `graphql.MaxParallelism(10)` optio
 
 ## Cross-References
 
-- → See `samber/cc-skills-golang@golang-context` skill for context propagation in resolvers and subscriptions
-- → See `samber/cc-skills-golang@golang-error-handling` skill for error wrapping and sentinel patterns
-- → See `samber/cc-skills-golang@golang-testing` skill for table-driven and integration test patterns
-- → See `samber/cc-skills-golang@golang-observability` skill for tracing and metrics in resolvers
-- → See `samber/cc-skills-golang@golang-security` skill for input validation and injection prevention
-- → See `samber/cc-skills-golang@golang-database` skill for N+1 query patterns and DataLoader database batching
+- → See `amoniac/skills-golang@golang-context` skill for context propagation in resolvers and subscriptions
+- → See `amoniac/skills-golang@golang-error-handling` skill for error wrapping and sentinel patterns
+- → See `amoniac/skills-golang@golang-testing` skill for table-driven and integration test patterns
+- → See `amoniac/skills-golang@golang-observability` skill for tracing and metrics in resolvers
+- → See `amoniac/skills-golang@golang-security` skill for input validation and injection prevention
+- → See `amoniac/skills-golang@golang-database` skill for N+1 query patterns and DataLoader database batching
 
 ## References
 

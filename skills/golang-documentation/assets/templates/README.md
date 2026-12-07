@@ -103,11 +103,8 @@ Please read the [contributing guide](CONTRIBUTING.md) before submitting a PR.
 # Build
 go build -o myapp ./cmd/main.go
 
-# Run unit tests
-go test -race ./...
-
-# Run integration tests
-go test -race -tags=integration -timeout=300s ./...
+# Run tests
+go test -race -timeout=300s ./...
 
 # Run linter
 golangci-lint run --fix ./...

@@ -73,8 +73,8 @@ Wire generates plain constructors, so testing uses manual injection — no conta
 
 ```go
 func TestUserService(t *testing.T) {
-    mock := &MockUserStore{...}
-    svc := NewUserService(mock, NewTestCache())
+    store := newTestUserStore(t)
+    svc := NewUserService(store, NewTestCache())
     // ... test
 }
 ```

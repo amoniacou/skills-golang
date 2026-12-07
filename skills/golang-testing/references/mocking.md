@@ -1,142 +1,42 @@
-# Mocking and Test Fixtures
+# Fakes, Test Fixtures and Time Mocking
+
+Use a mock only for a failure that the real dependency cannot produce on demand, and for a third-party API — test a database, a broker and the project's own code for real. For the testify/mock API, see the `amoniac/skills-golang@golang-stretchr-testify` skill.
 
 ## Table of Contents
 
-- [Mocks with testify/mock](#mocks-with-testifymock)
-- [Mock Organization](#mock-organization)
+- [A Second Implementation for a Side Effect](#a-second-implementation-for-a-side-effect)
 - [Test Fixtures](#test-fixtures)
 - [Time Mocking](#time-mocking)
 
-## Mocks with testify/mock
+## A Second Implementation for a Side Effect
 
-Create interfaces for your dependencies, then mock them.
-
-> For the full testify/mock API (argument matchers, call modifiers, verification), see the `samber/cc-skills-golang@golang-stretchr-testify` skill.
+A boundary that only produces a side effect — mail, SMS, a notification — gets an interface with two real implementations: the production one, and one that writes each message to a file. The test passes the file implementation and asserts on what it wrote, so it needs no expectation API and does not break when the call order changes. The file implementation is ordinary code, and local development can use it too.
 
 ```go
-// Define the interface
-type Database interface {
-    GetUser(id string) (*User, error)
-    CreateUser(user *User) error
+type Mailer interface {
+    Send(ctx context.Context, msg Message) error
 }
 
-// Mock implementation
-type MockDatabase struct {
-    mock.Mock
+type FileMailer struct {
+    Dir string
 }
 
-func (m *MockDatabase) GetUser(id string) (*User, error) {
-    args := m.Called(id)
-    if args.Get(0) == nil {
-        return nil, args.Error(1)
-    }
-    return args.Get(0).(*User), args.Error(1)
-}
-
-func (m *MockDatabase) CreateUser(user *User) error {
-    args := m.Called(user)
-    return args.Error(0)
-}
-
-// Usage in tests
-func TestService_GetUser(t *testing.T) {
-    is := assert.New(t)
-
-    mockDB := new(MockDatabase)
-    service := NewService(mockDB)
-
-    expectedUser := &User{ID: "1", Name: "John"}
-    mockDB.On("GetUser", "1").Return(expectedUser, nil)
-
-    user, err := service.GetUser("1")
-
-    is.NoError(err)
-    is.Equal(expectedUser, user)
-    mockDB.AssertExpectations(t)
-}
-
-func TestService_GetUser_NotFound(t *testing.T) {
-    is := assert.New(t)
-
-    mockDB := new(MockDatabase)
-    service := NewService(mockDB)
-
-    mockDB.On("GetUser", "999").Return(nil, ErrNotFound)
-
-    user, err := service.GetUser("999")
-
-    is.Error(err)
-    is.ErrorIs(err, ErrNotFound)
-    is.Nil(user)
-    mockDB.AssertExpectations(t)
-}
-```
-
-## Mock Organization
-
-For larger codebases, organize mocks alongside the code they mock:
-
-```go
-// user_service.go
-type UserService struct {
-    db    Database
-    email EmailService
-}
-type Database interface {
-    GetUser(id string) (*User, error)
-    CreateUser(user *User) error
-}
-type EmailService interface {
-    SendWelcomeEmail(to string) error
+func (m FileMailer) Send(_ context.Context, msg Message) error {
+    name := filepath.Join(m.Dir, msg.To+".eml")
+    return os.WriteFile(name, []byte(msg.Subject+"\n\n"+msg.Body), 0o600)
 }
 ```
 
 ```go
-// user_service_test.go
-package mypackage_test
+func TestRegister_SendsWelcomeMail(t *testing.T) {
+    dir := t.TempDir()
+    svc := NewUserService(FileMailer{Dir: dir})
 
-import (
-    "testing"
-    "github.com/stretchr/testify/assert"
-    "github.com/stretchr/testify/mock"
-    "path/to/mypackage"
-)
+    require.NoError(t, svc.Register(t.Context(), "jane@example.com"))
 
-// MockDatabase implements mypackage.Database
-type MockDatabase struct {
-    mock.Mock
-}
-func (m *MockDatabase) GetUser(id string) (*mypackage.User, error) {
-    args := m.Called(id)
-    if args.Get(0) == nil { return nil, args.Error(1) }
-    return args.Get(0).(*mypackage.User), args.Error(1)
-}
-func (m *MockDatabase) CreateUser(user *mypackage.User) error {
-    return m.Called(user).Error(0)
-}
-
-// MockEmailService implements mypackage.EmailService
-type MockEmailService struct {
-    mock.Mock
-}
-func (m *MockEmailService) SendWelcomeEmail(to string) error {
-    return m.Called(to).Error(0)
-}
-
-func TestUserService_CreateUser(t *testing.T) {
-    mockDB := new(MockDatabase)
-    mockEmail := new(MockEmailService)
-    service := mypackage.NewUserService(mockDB, mockEmail)
-
-    user := &mypackage.User{Name: "Test", Email: "test@example.com"}
-    mockDB.On("CreateUser", user).Return(nil)
-    mockEmail.On("SendWelcomeEmail", "test@example.com").Return(nil)
-
-    err := service.CreateUser(user)
-
-    assert.NoError(t, err)
-    mockDB.AssertExpectations(t)
-    mockEmail.AssertExpectations(t)
+    mail, err := os.ReadFile(filepath.Join(dir, "jane@example.com.eml"))
+    require.NoError(t, err)
+    require.Contains(t, string(mail), "Welcome")
 }
 ```
 

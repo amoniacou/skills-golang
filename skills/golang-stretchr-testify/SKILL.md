@@ -5,11 +5,11 @@ user-invocable: true
 license: MIT
 compatibility: Designed for Claude Code, Codex or similar harness, and for projects using Golang.
 metadata:
-  author: samber
-  version: "1.3.1"
+  author: Amoniac (based on samber)
+  version: "1.3.2"
   openclaw:
     emoji: "✅"
-    homepage: https://github.com/samber/cc-skills-golang
+    homepage: https://github.com/amoniacou/skills-golang
     requires:
       bins:
         - go
@@ -19,8 +19,6 @@ metadata:
         package: github.com/cweill/gotests/...@latest
         bins: [gotests]
     skill-library-version: "1.11.1"
-paths:
-  - "**/*.go"
 ---
 
 **Persona:** You are a Go engineer who treats tests as executable specifications. You write tests to constrain behavior and make failures self-explanatory — not to hit coverage targets.
@@ -36,8 +34,8 @@ testify complements Go's `testing` package with readable assertions, mocks, and 
 
 This skill is not exhaustive — refer to library documentation and code examples for more information:
 
-- For Go package docs, symbols, versions, importers, and known vulnerabilities, → See `samber/cc-skills-golang@golang-pkg-go-dev` skill (`godig`), preferred over Context7 for Go package facts.
-- To navigate this library's usage in your own code (definitions, call sites, diagnostics), → See `samber/cc-skills-golang@golang-gopls` skill (`gopls`).
+- For Go package docs, symbols, versions, importers, and known vulnerabilities, → See `amoniac/skills-golang@golang-pkg-go-dev` skill (`godig`), preferred over Context7 for Go package facts.
+- To navigate this library's usage in your own code (definitions, call sites, diagnostics), → See `amoniac/skills-golang@golang-gopls` skill (`gopls`).
 - Context7 remains a fallback for docs not indexed on pkg.go.dev.
 
 ## assert vs require
@@ -192,9 +190,9 @@ Suite methods like `s.Equal()` behave like `assert`. For require: `s.Require().N
 
 ## Linters
 
-Use `testifylint` to catch wrong argument order, assert/require misuse, and more. See `samber/cc-skills-golang@golang-lint` skill.
+Use `testifylint` to catch wrong argument order, assert/require misuse, and more. See `amoniac/skills-golang@golang-lint` skill.
 
 ## Cross-References
 
-- → See `samber/cc-skills-golang@golang-testing` skill for general test patterns, table-driven tests, and CI
-- → See `samber/cc-skills-golang@golang-lint` skill for testifylint configuration
+- → See `amoniac/skills-golang@golang-testing` skill for general test patterns, table-driven tests, and CI
+- → See `amoniac/skills-golang@golang-lint` skill for testifylint configuration

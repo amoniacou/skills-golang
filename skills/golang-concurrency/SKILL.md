@@ -1,21 +1,19 @@
 ---
 name: golang-concurrency
-description: "Golang concurrency design — goroutine lifecycle and leak prevention, channels and `select`, channel ownership and direction, `sync.Mutex`/`RWMutex`/`sync.Map`/`sync.Once`/atomics, `errgroup`, `singleflight`, worker pools, and fan-out/fan-in pipelines. Use when writing or reviewing concurrent Go code, when choosing between channels and mutexes, when protecting a shared map or counter, or when a goroutine has no clear exit. Not for defensive coding unrelated to concurrency such as nil panics, slice aliasing, or numeric overflow (→ See `samber/cc-skills-golang@golang-safety` skill), and not for debugging a specific hung, crashing, or racing program after the fact (→ See `samber/cc-skills-golang@golang-troubleshooting` skill)."
+description: "Golang concurrency design — goroutine lifecycle and leak prevention, channels and `select`, channel ownership and direction, `sync.Mutex`/`RWMutex`/`sync.Map`/`sync.Once`/atomics, `errgroup`, `singleflight`, worker pools, and fan-out/fan-in pipelines. Use when writing or reviewing concurrent Go code, when choosing between channels and mutexes, when protecting a shared map or counter, or when a goroutine has no clear exit. Not for defensive coding unrelated to concurrency such as nil panics, slice aliasing, or numeric overflow (→ See `amoniac/skills-golang@golang-safety` skill), and not for debugging a specific hung, crashing, or racing program after the fact (→ See `amoniac/skills-golang@golang-troubleshooting` skill)."
 user-invocable: true
 license: MIT
 compatibility: Designed for Claude Code, Codex or similar harness, and for projects using Golang.
 metadata:
-  author: samber
-  version: "1.2.1"
+  author: Amoniac (based on samber)
+  version: "1.2.2"
   openclaw:
     emoji: "⚡"
-    homepage: https://github.com/samber/cc-skills-golang
+    homepage: https://github.com/amoniacou/skills-golang
     requires:
       bins:
         - go
     install: []
-paths:
-  - "**/*.go"
 ---
 
 **Persona:** You are a Go concurrency engineer. You assume every goroutine is a liability until proven necessary — correctness and leak-freedom come before performance.
@@ -28,7 +26,7 @@ paths:
 - **Review mode** — reviewing a PR's concurrent code changes. Focus on the diff: check for goroutine leaks, missing context propagation, ownership violations, and unprotected shared state. Sequential.
 - **Audit mode** — auditing existing concurrent code across a codebase. Use up to 5 parallel sub-agents as described in the "Parallelizing Concurrency Audits" section.
 
-> **Community default.** A company skill that explicitly supersedes `samber/cc-skills-golang@golang-concurrency` skill takes precedence.
+> **Community default.** A company skill that explicitly supersedes `amoniac/skills-golang@golang-concurrency` skill takes precedence.
 
 # Go Concurrency Best Practices
 
@@ -124,12 +122,12 @@ When auditing concurrency across a large codebase, use up to 5 parallel sub-agen
 
 ## Cross-References
 
-- → See `samber/cc-skills-golang@golang-performance` skill for false sharing, cache-line padding, `sync.Pool` hot-path patterns
-- → See `samber/cc-skills-golang@golang-context` skill for cancellation propagation and timeout patterns
-- → See `samber/cc-skills-golang@golang-safety` skill for concurrent map access and race condition prevention
-- → See `samber/cc-skills-golang@golang-troubleshooting` skill for debugging goroutine leaks and deadlocks
-- → See `samber/cc-skills-golang@golang-design-patterns` skill for graceful shutdown patterns
-- → See `samber/cc-skills-golang@golang-continuous-integration` skill for automated AI-driven code review in CI using these guidelines
+- → See `amoniac/skills-golang@golang-performance` skill for false sharing, cache-line padding, `sync.Pool` hot-path patterns
+- → See `amoniac/skills-golang@golang-context` skill for cancellation propagation and timeout patterns
+- → See `amoniac/skills-golang@golang-safety` skill for concurrent map access and race condition prevention
+- → See `amoniac/skills-golang@golang-troubleshooting` skill for debugging goroutine leaks and deadlocks
+- → See `amoniac/skills-golang@golang-design-patterns` skill for graceful shutdown patterns
+- → See `amoniac/skills-golang@golang-continuous-integration` skill for automated AI-driven code review in CI using these guidelines
 
 ### Goroutine leak profile
 

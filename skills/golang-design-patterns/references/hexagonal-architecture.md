@@ -18,6 +18,8 @@
 
 Apply hexagonal architecture when a service interacts with multiple external systems (databases, APIs, message queues, caches) and you want the domain logic fully decoupled from all of them. Particularly effective when the same business logic needs multiple entry points (HTTP, gRPC, CLI, message consumer). Do NOT use for simple CRUD apps or libraries.
 
+Use it only when the developer asks for it. Add an interface (a port) only for a second real implementation or a third-party service — an interface with one implementation, which only a mock replaces, adds a layer and proves nothing.
+
 ## Core Concepts
 
 - **Domain** — Business logic and types. No external dependencies.
@@ -205,4 +207,4 @@ The hexagonal approach shines when the same `OrderService` is called from differ
 
 ## Wiring
 
-Construct adapters and inject them in `cmd/server/main.go`. → See `samber/cc-skills-golang@golang-dependency-injection` skill for DI library alternatives.
+Construct adapters and inject them in `cmd/server/main.go`. → See `amoniac/skills-golang@golang-dependency-injection` skill for DI library alternatives.

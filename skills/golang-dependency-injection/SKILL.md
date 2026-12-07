@@ -1,21 +1,19 @@
 ---
 name: golang-dependency-injection
-description: "Comprehensive guide for dependency injection (DI) in Golang. Covers why DI matters (testability, loose coupling, separation of concerns, lifecycle management), manual constructor injection, and DI library comparison (google/wire, uber-go/dig, uber-go/fx, samber/do). Use this skill when designing service architecture, setting up dependency injection, refactoring tightly coupled code, managing singletons or service factories, or when the user asks about inversion of control, service containers, or wiring dependencies in Go. For a specific DI library, → See `samber/cc-skills-golang@golang-google-wire`, `samber/cc-skills-golang@golang-uber-dig`, `samber/cc-skills-golang@golang-uber-fx`, or `samber/cc-skills-golang@golang-samber-do` skills."
+description: "Comprehensive guide for dependency injection (DI) in Golang. Covers why DI matters (testability, loose coupling, separation of concerns, lifecycle management), manual constructor injection, and DI library comparison (google/wire, uber-go/dig, uber-go/fx, samber/do). Use this skill when designing service architecture, setting up dependency injection, refactoring tightly coupled code, managing singletons or service factories, or when the user asks about inversion of control, service containers, or wiring dependencies in Go. For a specific DI library, → See `amoniac/skills-golang@golang-google-wire`, `amoniac/skills-golang@golang-uber-dig`, or `amoniac/skills-golang@golang-uber-fx` skills."
 user-invocable: true
 license: MIT
 compatibility: Designed for Claude Code, Codex or similar harness, and for projects using Golang.
 metadata:
-  author: samber
-  version: "1.3.1"
+  author: Amoniac (based on samber)
+  version: "1.4.0"
   openclaw:
     emoji: "🔌"
-    homepage: https://github.com/samber/cc-skills-golang
+    homepage: https://github.com/amoniacou/skills-golang
     requires:
       bins:
         - go
     install: []
-paths:
-  - "**/*.go"
 ---
 
 **Persona:** You are a Go software architect. You guide teams toward testable, loosely coupled designs — you choose the simplest DI approach that solves the problem, and you never over-engineer.
@@ -27,7 +25,7 @@ paths:
 - **Design mode** (new project, new service, or adding a service to an existing DI setup): assess the existing dependency graph and lifecycle needs; recommend manual injection or a library from the decision table; then generate the wiring code.
 - **Refactor mode** (existing coupled code): use up to 3 parallel sub-agents — Agent 1 identifies global variables and `init()` service setup, Agent 2 maps concrete type dependencies that should become interfaces, Agent 3 locates service-locator anti-patterns (container passed as argument) — then consolidate findings and propose a migration plan.
 
-> **Community default.** A company skill that explicitly supersedes `samber/cc-skills-golang@golang-dependency-injection` skill takes precedence.
+> **Community default.** A company skill that explicitly supersedes `amoniac/skills-golang@golang-dependency-injection` skill takes precedence.
 
 # Dependency Injection in Go
 
@@ -35,7 +33,7 @@ Dependency injection (DI) means passing dependencies to a component rather than 
 
 This skill is not exhaustive. When using a DI library (google/wire, uber-go/dig, uber-go/fx, samber/do), refer to the library's official documentation and code examples for current API signatures.
 
-For interface-based design foundations (accept interfaces, return structs), see the `samber/cc-skills-golang@golang-structs-interfaces` skill.
+For interface-based design foundations (accept interfaces, return structs), see the `amoniac/skills-golang@golang-structs-interfaces` skill.
 
 ## Best Practices Summary
 
@@ -46,7 +44,7 @@ For interface-based design foundations (accept interfaces, return structs), see 
 5. The DI container MUST only exist at the composition root (`main()` or app startup) — NEVER pass the container as a dependency
 6. **Prefer lazy initialization** — only create services when first requested
 7. **Use singletons for stateful services** (DB connections, caches) and transients for stateless ones
-8. **Mock at the interface boundary** — DI makes this trivial
+8. **Test with the real dependency** — inject a fake only for a failure that cannot be caused for real, or for a third-party API
 9. **Keep the dependency graph shallow** — deep chains signal design problems
 10. **Choose the right DI library** for your project size and team — see the decision table below
 
@@ -55,7 +53,6 @@ For interface-based design foundations (accept interfaces, return structs), see 
 | Problem without DI | How DI solves it |
 | --- | --- |
 | Functions create their own dependencies | Dependencies are injected — swap implementations freely |
-| Testing requires real databases, APIs | Pass mock implementations in tests |
 | Changing one component breaks others | Loose coupling via interfaces — components don't know each other's internals |
 | Services initialized everywhere | Centralized container manages lifecycle (singleton, factory, lazy) |
 | All services loaded at startup | Lazy loading — services created only when first requested |
@@ -167,28 +164,12 @@ google/wire and uber-go/fx express the same graph differently: wire generates th
 
 ## Testing with DI
 
-DI makes testing straightforward — inject mocks instead of real implementations:
+The test builds the service with the same constructor as `main` and passes the real dependency. `newTestUserStore` connects to the test database and stores the given users:
 
 ```go
-// Define a mock
-type MockUserStore struct {
-    users map[string]*User
-}
-
-func (m *MockUserStore) FindByID(ctx context.Context, id string) (*User, error) {
-    u, ok := m.users[id]
-    if !ok {
-        return nil, ErrNotFound
-    }
-    return u, nil
-}
-
-// Test with manual injection
 func TestUserService_GetUser(t *testing.T) {
-    mock := &MockUserStore{
-        users: map[string]*User{"1": {ID: "1", Name: "Alice"}},
-    }
-    svc := NewUserService(mock, nil, slog.Default())
+    store := newTestUserStore(t, &User{ID: "1", Name: "Alice"})
+    svc := NewUserService(store, nil, slog.Default())
 
     user, err := svc.GetUser(context.Background(), "1")
     if err != nil {
@@ -200,32 +181,28 @@ func TestUserService_GetUser(t *testing.T) {
 }
 ```
 
-### Testing with samber/do — Clone and Override
-
-Container cloning creates an isolated copy where you override only the services you need to mock:
+Inject a fake only for a failure that cannot be caused for real, or for a third-party API:
 
 ```go
-func TestUserService_WithDo(t *testing.T) {
-    // Create a test injector with mock implementation
-    testInjector := do.New()
+type FailingUserStore struct {
+    err error
+}
 
-    // Provide the mock UserStore interface
-    do.OverrideValue[UserStore](testInjector, &MockUserStore{
-        users: map[string]*User{"1": {ID: "1", Name: "Alice"}},
-    })
+func (s FailingUserStore) FindByID(context.Context, string) (*User, error) {
+    return nil, s.err
+}
 
-    // Provide other real services as needed
-    do.Provide[*slog.Logger](testInjector, func(i *do.Injector) (*slog.Logger, error) {
-        return slog.Default(), nil
-    })
+func TestUserService_GetUser_StoreDown(t *testing.T) {
+    svc := NewUserService(FailingUserStore{err: sql.ErrConnDone}, nil, slog.Default())
 
-    svc := do.MustInvoke[*UserService](testInjector)
-    user, err := svc.GetUser(context.Background(), "1")
-    // ... assertions
+    _, err := svc.GetUser(context.Background(), "1")
+    if !errors.Is(err, sql.ErrConnDone) {
+        t.Errorf("got %v, want %v", err, sql.ErrConnDone)
+    }
 }
 ```
 
-This is particularly useful for integration tests where you want most services to be real but need to mock a specific boundary (database, external API, mailer).
+→ See `amoniac/skills-golang@golang-testing` skill for test levels, mocks and fakes.
 
 ## When to Adopt a DI Library
 
@@ -250,10 +227,9 @@ This is particularly useful for integration tests where you want most services t
 
 ## Cross-References
 
-- → See `samber/cc-skills-golang@golang-samber-do` skill for detailed samber/do usage patterns
-- → See `samber/cc-skills-golang@golang-structs-interfaces` skill for interface design and composition
-- → See `samber/cc-skills-golang@golang-testing` skill for testing with dependency injection
-- → See `samber/cc-skills-golang@golang-project-layout` skill for DI initialization placement
+- → See `amoniac/skills-golang@golang-structs-interfaces` skill for interface design and composition
+- → See `amoniac/skills-golang@golang-testing` skill for testing with dependency injection
+- → See `amoniac/skills-golang@golang-project-layout` skill for DI initialization placement
 
 ## References
 

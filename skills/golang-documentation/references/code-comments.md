@@ -1,11 +1,11 @@
 # Code Comments
 
-→ See `samber/cc-skills-golang@golang-naming` skill for naming conventions that reduce the need for comments.
+→ See `amoniac/skills-golang@golang-naming` skill for naming conventions that reduce the need for comments.
 
 ## Table of Contents
 
 - [Function & Method Doc Comments](#function--method-doc-comments)
-  - [Why, Not What](#why-not-what)
+  - [The Contract, Not the Reasons](#the-contract-not-the-reasons)
   - [Anti-Patterns to Remove on Sight](#anti-patterns-to-remove-on-sight)
   - [Format](#format)
   - [Full Comment Template](#full-comment-template)
@@ -24,31 +24,29 @@
 
 ## Function & Method Doc Comments
 
-### Why, Not What
+### The Contract, Not the Reasons
 
-The most common mistake in doc comments is restating the code. The code already tells the reader _what_ happens — comments SHOULD explain why, not what:
+A doc comment is for the caller, and godoc renders it. Write what the caller needs and cannot see in the signature:
 
-- **Why** this function exists (its purpose in the system)
-- **When** to use it (and when not to)
-- **What constraints** apply (preconditions, thread safety, performance)
-- **What can go wrong** (error cases, panics, edge cases)
+- **What** the function does, in one sentence
+- **Which errors** it returns, and when
+- **What constraints** apply (preconditions, thread safety)
 
-Bad — restates the code:
+Do not explain why the code is written the way it is — a name, a type or a smaller function must make that clear.
+
+Bad — explains the reasons and the design:
 
 ```go
-// GetUser gets a user by ID.
+// GetUser retrieves a user. It reads from the replica because the primary
+// was overloaded, and it caches the lookup to keep the endpoint fast.
 func GetUser(id string) (*User, error) {
 ```
 
-Good — explains why, when, and what can go wrong:
+Good — the contract:
 
 ```go
-// GetUser retrieves a user from the database by their unique identifier.
-// Use this for authenticated endpoints where you need the full user profile.
-// For listing or searching, use ListUsers instead — it returns lighter projections.
-//
-// Returns ErrNotFound if no user exists with the given ID.
-// Returns ErrDatabaseUnavailable if the connection pool is exhausted.
+// GetUser returns the user with the given ID.
+// It returns ErrNotFound if no user has this ID.
 func GetUser(id string) (*User, error) {
 ```
 
@@ -56,8 +54,9 @@ func GetUser(id string) (*User, error) {
 
 | Anti-pattern | Example | Fix |
 | --- | --- | --- |
-| Pure paraphrase | `// GetUser gets a user` on `func GetUser()` — starts with the name (required by godoc) but adds nothing | After the name, add _when_ to use it, constraints, and what can go wrong |
-| Signature restatement | `// Returns a string and an error` | Document _which_ error and _why_ — the signature already shows types |
+| Pure paraphrase | `// GetUser gets a user` on `func GetUser()` — starts with the name (required by godoc) but adds nothing | After the name, add what the signature does not show: the errors and the constraints |
+| Signature restatement | `// Returns a string and an error` | Document _which_ error and _when_ — the signature already shows types |
+| Explanation of the code | `// we loop twice because the first pass fills the cache` | Remove — make the code clear with a name or a smaller function |
 | Marketing vocabulary | `seamlessly`, `powerful`, `robust`, `enterprise-grade` | Remove — state facts instead |
 | Invented rationale | `// designed to improve scalability` | Only document what the code actually does |
 | Groundless future claims | `// supports future extensibility` | Remove or back it with an interface or configuration |
@@ -73,12 +72,11 @@ Every doc comment MUST start with the function/method name followed by a verb ph
 
 ### Full Comment Template
 
-Use this structure for exported functions and complex internal functions. Omit sections that don't apply (e.g., no Parameters section for zero-arg functions). Focus on the "why" — don't restate what the code already makes obvious:
+Use this structure for exported functions and complex internal functions. Omit sections that don't apply (e.g., no Parameters section for zero-arg functions), and don't restate what the signature already shows:
 
 ```go
 // FuncName summarizes what this function does in one sentence.
-// Additional context explaining behavior, algorithms, or design decisions
-// that callers need to know.
+// Additional behavior that callers need to know.
 //
 // Parameters:
 //   - paramName: description of what this parameter represents

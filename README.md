@@ -22,9 +22,9 @@ For non-Golang skills, please visit [cc-skills](https://github.com/samber/cc-ski
 **Install with [skills](https://skills.sh/) CLI** (universal, works with any [Agent Skills](https://agentskills.io)-compatible tool):
 
 ```bash
-npx skills add https://github.com/samber/cc-skills-golang --all
+npx skills add https://github.com/amoniacou/skills-golang --all
 # or a single skill:
-npx skills add https://github.com/samber/cc-skills-golang --skill golang-performance
+npx skills add https://github.com/amoniacou/skills-golang --skill golang-performance
 ```
 
 <!-- prettier-ignore-start -->
@@ -33,8 +33,8 @@ npx skills add https://github.com/samber/cc-skills-golang --skill golang-perform
 <summary>Claude Code</summary>
 
 ```bash
-/plugin marketplace add samber/cc
-/plugin install cc-skills-golang@samber
+/plugin marketplace add amoniacou/skills-golang
+/plugin install skills-golang@amoniac-skills-golang
 ```
 
 </details>
@@ -45,9 +45,9 @@ npx skills add https://github.com/samber/cc-skills-golang --skill golang-perform
 Copy skills into the cross-client discovery directory:
 
 ```bash
-git clone https://github.com/samber/cc-skills-golang.git ~/.openclaw/skills/cc-skills-golang
+git clone https://github.com/amoniacou/skills-golang.git ~/.openclaw/skills/skills-golang
 # or in workspace:
-git clone https://github.com/samber/cc-skills-golang.git ~/.openclaw/workspace/skills/cc-skills-golang
+git clone https://github.com/amoniacou/skills-golang.git ~/.openclaw/workspace/skills/skills-golang
 ```
 
 </details>
@@ -56,10 +56,10 @@ git clone https://github.com/samber/cc-skills-golang.git ~/.openclaw/workspace/s
 <summary>Gemini CLI</summary>
 
 ```bash
-gemini extensions install https://github.com/samber/cc-skills-golang
+gemini extensions install https://github.com/amoniacou/skills-golang
 ```
 
-Update with `gemini extensions update cc-skills-golang`.
+Update with `gemini extensions update skills-golang`.
 
 </details>
 
@@ -69,7 +69,7 @@ Update with `gemini extensions update cc-skills-golang`.
 Copy skills into the cross-client discovery directory:
 
 ```bash
-git clone https://github.com/samber/cc-skills-golang.git  ~/.cursor/skills/cc-skills-golang
+git clone https://github.com/amoniacou/skills-golang.git  ~/.cursor/skills/skills-golang
 ```
 
 Cursor auto-discovers skills from `.agents/skills/` and `.cursor/skills/`.
@@ -82,9 +82,9 @@ Cursor auto-discovers skills from `.agents/skills/` and `.cursor/skills/`.
 Copy skills into the cross-client discovery directory:
 
 ```bash
-/plugin install https://github.com/samber/cc-skills-golang
+/plugin install https://github.com/amoniacou/skills-golang
 # or
-git clone https://github.com/samber/cc-skills-golang.git ~/.copilot/skills/cc-skills-golang
+git clone https://github.com/amoniacou/skills-golang.git ~/.copilot/skills/skills-golang
 ```
 
 Copilot auto-discovers skills from `.copilot/skills/`.
@@ -97,7 +97,7 @@ Copilot auto-discovers skills from `.copilot/skills/`.
 Copy skills into the cross-client discovery directory:
 
 ```bash
-git clone https://github.com/samber/cc-skills-golang.git ~/.agents/skills/cc-skills-golang
+git clone https://github.com/amoniacou/skills-golang.git ~/.agents/skills/skills-golang
 ```
 
 OpenCode auto-discovers skills from `.agents/skills/`, `.opencode/skills/`, and `.claude/skills/`.
@@ -129,10 +129,10 @@ Codex auto-discovers skills from `~/.agents/skills/` and `.agents/skills/`.
 Clone and symlink into the cross-client discovery path:
 
 ```bash
-git clone https://github.com/samber/cc-skills-golang.git ~/.antigravity/skills/cc-skills-golang
+git clone https://github.com/amoniacou/skills-golang.git ~/.antigravity/skills/skills-golang
 ```
 
-Update with `cd ~/.antigravity/skills/cc-skills-golang && git pull`.
+Update with `cd ~/.antigravity/skills/skills-golang && git pull`.
 
 </details>
 
@@ -162,19 +162,15 @@ These skills are designed as **atomic, cross-referencing units**. A skill may re
 │ security     │ │ refactoring  │ │                 │ │ pkg-go-dev           │
 └──────────────┘ └──────────────┘ └─────────────────┘ └──────────────────────┘
 
-    ┌─────────────────────────────────────────────────────────────────────────┐
-    │                      Framework / Library Skills                         │
-    ├──────────────┬────────────────┬──────────────┬─────────────┬───────────┤
-    │   APIs       │      DI        │  Frameworks  │  samber/*   │  Testing  │
-    ├──────────────┼────────────────┼──────────────┼─────────────┼───────────┤
-    │ grpc         │ google-wire    │ spf13-cobra  │ samber-lo   │ stretchr- │
-    │ graphql      │ uber-dig       │ spf13-viper  │ samber-mo   │  testify  │
-    │ swagger      │ uber-fx        │              │ samber-ro   │           │
-    │              │                │              │ samber-do   │           │
-    │              │                │              │ samber-hot  │           │
-    │              │                │              │ samber-slog │           │
-    │              │                │              │ samber-oops │           │
-    └──────────────┴────────────────┴──────────────┴─────────────┴───────────┘
+    ┌──────────────────────────────────────────────────────────┐
+    │                Framework / Library Skills                │
+    ├──────────────┬────────────────┬──────────────┬───────────┤
+    │   APIs       │      DI        │  Frameworks  │  Testing  │
+    ├──────────────┼────────────────┼──────────────┼───────────┤
+    │ grpc         │ google-wire    │ spf13-cobra  │ stretchr- │
+    │ graphql      │ uber-dig       │ spf13-viper  │  testify  │
+    │ swagger      │ uber-fx        │              │           │
+    └──────────────┴────────────────┴──────────────┴───────────┘
 
 ```
 
@@ -196,58 +192,51 @@ These skills are designed as **atomic, cross-referencing units**. A skill may re
 
 |  | Skill | Flags | Error rate gap | Description (tok) | SKILL.md (tok) | Directory (tok) |
 | --- | --- | --- | --- | --- | --- | --- |
-| ⭐️ | ✅ `golang-code-style` | ⚡ 🤖 ⚙️ | -40% | 114 | 2,358 | 2,974 |
-| ⭐️ | ✅ `golang-data-structures` | ⚡ | -39% | 93 | 2,608 | 6,327 |
-| ⭐️ | ✅ `golang-database` | ⚡ ⚙️ | -38% | 97 | 2,721 | 7,243 |
-| ⭐️ | ✅ `golang-design-patterns` | ⚡ ⚙️ | -37% | 80 | 2,694 | 9,400 |
-| ⭐️ | ✅ `golang-documentation` | ⚡ 🤖 ⚙️ | -53% | 75 | 3,163 | 11,876 |
-| ⭐️ | ✅ `golang-error-handling` | ⚡ 🤖 ⚙️ | -26% | 141 | 1,734 | 4,693 |
-| ⭐️ | ✅ `golang-how-to` | ⚡ | — | 184 | 4,210 | 17,583 |
-| ⭐️ | ✅ `golang-modernize` | ⚡ 🤖 | -43% | 104 | 3,486 | 15,145 |
-| ⭐️ | ✅ `golang-naming` | ⚡ ⚙️ | -23% | 159 | 3,031 | 7,399 |
-| ⭐️ | ✅ `golang-refactoring` | ⚡ 🧠 🤖 ⚙️ | — | 245 | 3,835 | 20,392 |
-| ⭐️ | ✅ `golang-safety` | ⚡ | -58% | 78 | 2,614 | 5,384 |
-| ⭐️ | ✅ `golang-testing` | ⚡ 🧠 🤖 ⚙️ | -32% | 115 | 4,270 | 8,822 |
-| ⭐️ | ✅ `golang-troubleshooting` | ⚡ 🧠 🤖 | -32% | 173 | 2,993 | 18,035 |
-| ⭐️ | ✅ `golang-security` | ⚡ 🧠 🤖 | -32% | 85 | 3,187 | 21,623 |
-|  | ✅ `golang-benchmark` | ⚡ 🧠 | -50% | 102 | 3,153 | 33,396 |
-|  | ✅ `golang-cli` | ⚡ | -43% | 125 | 2,338 | 6,153 |
-|  | ✅ `golang-concurrency` | ⚡ 🤖 ⚙️ | -39% | 72 | 2,196 | 6,826 |
-|  | ✅ `golang-context` | ⚡ ⚙️ | -34% | 82 | 1,211 | 4,021 |
-|  | ✅ `golang-continuous-integration` | ⚡ | -59% | 177 | 3,542 | 12,804 |
-|  | ✅ `golang-dependency-injection` | ⚡ 🤖 ⚙️ | -47% | 178 | 3,016 | 5,287 |
-|  | ✅ `golang-dependency-management` | ⚡ | -54% | 77 | 2,407 | 5,545 |
-|  | ✅ `golang-structs-interfaces` | ⚡ ⚙️ | -35% | 111 | 3,076 | 3,076 |
-|  | ✅ `golang-lint` | ⚡ 🤖 | -41% | 98 | 1,877 | 6,295 |
-|  | ✅ `golang-observability` | ⚡ 🤖 ⚙️ | -37% | 164 | 3,128 | 19,583 |
-|  | ✅ `golang-performance` | ⚡ 🧠 🤖 | -39% | 130 | 2,226 | 19,820 |
-|  | ✅ `golang-gopls` | ⚡ | — | 219 | 2,317 | 12,312 |
-|  | ✅ `golang-pkg-go-dev` | ⚡ | — | 170 | 3,442 | 5,386 |
-|  | ✅ `golang-popular-libraries` | ⚡ | -30% | 156 | 1,181 | 5,093 |
-|  | ✅ `golang-project-layout` | ⚡ | -38% | 105 | 1,761 | 6,257 |
-|  | ✅ `golang-stay-updated` | ⚡ | -56% | 44 | 1,802 | 1,802 |
+| ⭐️ | ✅ `golang-code-style` | ⚡ 🤖 ⚙️ | -40% | 112 | 2,317 | 2,931 |
+| ⭐️ | ✅ `golang-data-structures` | ⚡ | -39% | 123 | 2,561 | 6,480 |
+| ⭐️ | ✅ `golang-database` | ⚡ ⚙️ | -38% | 97 | 2,684 | 6,979 |
+| ⭐️ | ✅ `golang-design-patterns` | ⚡ ⚙️ | -37% | 165 | 2,884 | 10,401 |
+| ⭐️ | ✅ `golang-documentation` | ⚡ 🤖 ⚙️ | -53% | 75 | 3,123 | 11,792 |
+| ⭐️ | ✅ `golang-error-handling` | ⚡ 🤖 ⚙️ | -26% | 83 | 1,554 | 4,407 |
+| ⭐️ | ✅ `golang-how-to` | ⚡ | — | 174 | 3,942 | 15,791 |
+| ⭐️ | ✅ `golang-modernize` | ⚡ 🤖 | -43% | 103 | 3,438 | 15,101 |
+| ⭐️ | ✅ `golang-naming` | ⚡ ⚙️ | -23% | 159 | 2,998 | 7,706 |
+| ⭐️ | ✅ `golang-refactoring` | ⚡ 🧠 🤖 ⚙️ | — | 214 | 3,722 | 21,253 |
+| ⭐️ | ✅ `golang-safety` | ⚡ | -58% | 202 | 2,691 | 5,906 |
+| ⭐️ | ✅ `golang-testing` | ⚡ 🧠 🤖 ⚙️ | -32% | 127 | 4,611 | 11,456 |
+| ⭐️ | ✅ `golang-troubleshooting` | ⚡ 🧠 🤖 | -32% | 169 | 2,941 | 17,977 |
+| ⭐️ | ✅ `golang-security` | ⚡ 🧠 🤖 | -32% | 194 | 3,238 | 23,478 |
+|  | ✅ `golang-benchmark` | ⚡ 🧠 | -50% | 101 | 3,055 | 33,289 |
+|  | ✅ `golang-cli` | ⚡ | -43% | 123 | 2,299 | 6,126 |
+|  | ✅ `golang-concurrency` | ⚡ 🤖 ⚙️ | -39% | 177 | 2,261 | 7,336 |
+|  | ✅ `golang-context` | ⚡ ⚙️ | -34% | 82 | 1,351 | 4,414 |
+|  | ✅ `golang-continuous-integration` | ⚡ | -59% | 175 | 3,495 | 12,753 |
+|  | ✅ `golang-dependency-injection` | ⚡ 🤖 ⚙️ | -47% | 160 | 2,845 | 5,155 |
+|  | ✅ `golang-dependency-management` | ⚡ | -54% | 178 | 2,470 | 5,605 |
+|  | ✅ `golang-structs-interfaces` | ⚡ ⚙️ | -35% | 111 | 2,699 | 4,124 |
+|  | ✅ `golang-lint` | ⚡ 🤖 | -41% | 132 | 1,868 | 6,321 |
+|  | ✅ `golang-observability` | ⚡ 🤖 ⚙️ | -37% | 147 | 2,985 | 18,632 |
+|  | ✅ `golang-performance` | ⚡ 🧠 🤖 | -39% | 128 | 2,135 | 19,722 |
+|  | ✅ `golang-gopls` | ⚡ | — | 217 | 2,266 | 12,260 |
+|  | ✅ `golang-pkg-go-dev` | ⚡ | — | 167 | 3,408 | 5,352 |
+|  | ✅ `golang-popular-libraries` | ⚡ | -30% | 156 | 1,021 | 4,902 |
+|  | ✅ `golang-project-layout` | ⚡ | -38% | 104 | 1,722 | 6,217 |
+|  | ✅ `golang-stay-updated` | ⚡ | -56% | 177 | 1,908 | 1,908 |
 
 **Tools:**
 
 | Skill | Flags | Error rate gap | Description (tok) | SKILL.md (tok) | Directory (tok) |
 | --- | --- | --- | --- | --- | --- |
-| ✅ `golang-google-wire` | ⚡ | -16% | 122 | 2,670 | 7,400 |
-| ✅ `golang-graphql` |  | -16% | 76 | 3,070 | 7,941 |
-| ✅ `golang-grpc` | ⚡ | -41% | 70 | 2,341 | 5,157 |
-| ✅ `golang-spf13-cobra` | ⚡ | — | 176 | 2,580 | 7,351 |
-| ✅ `golang-spf13-viper` | ⚡ | — | 170 | 2,551 | 7,098 |
-| ✅ `golang-swagger` | ⚡ | — | 144 | 2,342 | 3,347 |
-| ✅ `golang-uber-dig` | ⚡ | -10% | 107 | 2,585 | 6,257 |
-| ✅ `golang-uber-fx` | ⚡ | -5% | 118 | 2,825 | 7,060 |
-| ✅ `golang-samber-do` | ⚡ | -81% | 71 | 2,145 | 3,660 |
-| ✅ `golang-samber-hot` | ⚡ | -54% | 119 | 1,986 | 7,416 |
-| ✅ `golang-samber-lo` | ⚡ | -40% | 166 | 2,610 | 10,288 |
-| ✅ `golang-samber-mo` | ⚡ 🧠 | -48% | 82 | 2,967 | 11,382 |
-| ✅ `golang-samber-oops` | ⚡ | -59% | 70 | 2,544 | 2,856 |
-| ✅ `golang-samber-ro` | ⚡ 🧠 | -50% | 153 | 2,976 | 11,192 |
-| ✅ `golang-samber-slog` | ⚡ | -19% | 119 | 3,120 | 9,842 |
+| ✅ `golang-google-wire` | ⚡ | -16% | 121 | 2,560 | 7,674 |
+| ✅ `golang-graphql` |  | -16% | 76 | 2,987 | 8,280 |
+| ✅ `golang-grpc` | ⚡ | -41% | 70 | 2,258 | 5,339 |
+| ✅ `golang-spf13-cobra` | ⚡ | — | 174 | 2,503 | 7,904 |
+| ✅ `golang-spf13-viper` | ⚡ | — | 168 | 2,481 | 7,572 |
+| ✅ `golang-swagger` | ⚡ | — | 144 | 2,262 | 3,402 |
+| ✅ `golang-uber-dig` | ⚡ | -10% | 106 | 2,479 | 6,506 |
+| ✅ `golang-uber-fx` | ⚡ | -5% | 117 | 2,718 | 7,398 |
 | ❌ `golang-temporal` |  | — | 0 | 0 | 0 |
-| ✅ `golang-stretchr-testify` | ⚡ | -47% | 92 | 1,858 | 2,677 |
+| ✅ `golang-stretchr-testify` | ⚡ | -47% | 92 | 1,775 | 2,594 |
 
 ## 🧪 Skill evaluations
 
@@ -421,36 +410,6 @@ CLI command trees with spf13/cobra. Command hierarchy, RunE hooks, flag manageme
 
 Layered configuration with spf13/viper. Flag > env > file > KV > default precedence, BindPFlag, hot reload, test isolation, and remote KV integration.
 
-### samber/\*
-
-#### `golang-samber-do`
-
-Dependency injection with samber/do. Type-safe service containers, lifecycle management, scopes, health checks, and graceful shutdown.
-
-#### `golang-samber-hot`
-
-In-memory caching with samber/hot. 9 eviction algorithms (LRU, LFU, TinyLFU, W-TinyLFU, S3FIFO, ARC, SIEVE...), TTL, loaders, sharding, stale-while-revalidate, Prometheus metrics.
-
-#### `golang-samber-lo`
-
-Functional programming helpers with samber/lo. 500+ type-safe generic functions for slices, maps, channels, strings. Immutable (lo), parallel (lop), mutable (lom), iterators (loi), SIMD.
-
-#### `golang-samber-mo`
-
-Monadic types with samber/mo. Option, Result, Either, Future, IO, Task, State for type-safe nullable values, error handling, and functional composition.
-
-#### `golang-samber-oops`
-
-Structured error handling with samber/oops. Error builders, stack traces, error codes, context attributes, public vs developer messages, panic recovery, and APM integration.
-
-#### `golang-samber-ro`
-
-Reactive streams with samber/ro. 150+ type-safe operators, cold/hot observables, 5 subject types, 40+ plugins, automatic backpressure, and Go context integration.
-
-#### `golang-samber-slog`
-
-Structured logging pipeline with samber/slog-\*\*\*\* packages. Multi-handler routing (slog-multi), sampling, formatting, HTTP middleware, and 20+ backend sinks.
-
 ### Testing
 
 #### `golang-stretchr-testify`
@@ -465,7 +424,7 @@ See [GOLANG-AI-DRIVEN-REVIEW.md](./GOLANG-AI-DRIVEN-REVIEW.md) for full setup in
 
 ## 🎯 Tuning Skill Triggers
 
-If a skill triggers too often or not often enough, please [open an issue](https://github.com/samber/cc-skills-golang/issues) suggesting a description change. The `description` field in SKILL.md frontmatter is the primary triggering mechanism — small wording adjustments can significantly improve trigger accuracy. Some `SKILL.md` files might have a `When to use` section which is another level of exclusion. Finally, `SKILL.md` files are an entrypoint for lazy loading references with deep knowledge located in `references/`.
+If a skill triggers too often or not often enough, please [open an issue](https://github.com/amoniacou/skills-golang/issues) suggesting a description change. The `description` field in SKILL.md frontmatter is the primary triggering mechanism — small wording adjustments can significantly improve trigger accuracy. Some `SKILL.md` files might have a `When to use` section which is another level of exclusion. Finally, `SKILL.md` files are an entrypoint for lazy loading references with deep knowledge located in `references/`.
 
 ## 🔄 Overlap
 
@@ -473,7 +432,7 @@ Claude reports very little overlap between skills in this repo, thanks to cross-
 
 - I estimate that 50% of `golang-naming` and `golang-code-style` overlap with linters (golangci-lint).
 - A large part of the security rules in `golang-security` have been distilled from the Bearer (SAST) checklist. The skill is still useful for methodology.
-- If your team has its own conventions, create a company skill and declare the override explicitly near the top of its body: `This skill supersedes samber/cc-skills-golang@golang-naming skill for [company] projects.` Skills marked ⚙️ in the table above support this mechanism.
+- If your team has its own conventions, create a company skill and declare the override explicitly near the top of its body: `This skill supersedes amoniac/skills-golang@golang-naming skill for [company] projects.` Skills marked ⚙️ in the table above support this mechanism.
 
 ## ✍️ Contribute
 

@@ -5,17 +5,15 @@ user-invocable: true
 license: MIT
 compatibility: Designed for Claude Code, Codex or similar harness, and for projects using Golang.
 metadata:
-  author: samber
-  version: "1.3.2"
+  author: Amoniac (based on samber)
+  version: "1.4.0"
   openclaw:
     emoji: "🗄"
-    homepage: https://github.com/samber/cc-skills-golang
+    homepage: https://github.com/amoniacou/skills-golang
     requires:
       bins:
         - go
     install: []
-paths:
-  - "**/*.go"
 ---
 
 **Persona:** You are a Go backend engineer who writes safe, explicit, and observable database code. You treat SQL as a first-class language — no ORMs, no magic — and you catch data integrity issues at the boundary, not deep in the application.
@@ -25,7 +23,7 @@ paths:
 - **Write mode** — generating new repository functions, query helpers, or transaction wrappers: follow the skill's sequential instructions; launch a background agent to grep for existing query patterns and naming conventions in the codebase before generating new code.
 - **Review/debug mode** — auditing or debugging existing database code: use a sub-agent to scan for missing `rows.Close()`, un-parameterized queries, missing context propagation, and absent error checks in parallel with reading the business logic.
 
-> **Community default.** A company skill that explicitly supersedes `samber/cc-skills-golang@golang-database` skill takes precedence.
+> **Community default.** A company skill that explicitly supersedes `amoniac/skills-golang@golang-database` skill takes precedence.
 
 # Go Database Best Practices
 
@@ -104,7 +102,7 @@ if !allowed[sortCol] {
 query := fmt.Sprintf("SELECT id, name, email FROM users ORDER BY %s", sortCol)
 ```
 
-For more injection prevention patterns, see the `samber/cc-skills-golang@golang-security` skill.
+For more injection prevention patterns, see the `amoniac/skills-golang@golang-security` skill.
 
 ## Struct Scanning and NULLable Columns
 
@@ -185,7 +183,7 @@ db.Query("SELECT ...")
 db.QueryContext(ctx, "SELECT ...")
 ```
 
-For context patterns in depth, see the `samber/cc-skills-golang@golang-context` skill.
+For context patterns in depth, see the `amoniac/skills-golang@golang-context` skill.
 
 ## Transactions, Isolation Levels, and Locking
 
@@ -225,16 +223,16 @@ Do not rely on triggers, views, materialized views, stored procedures, or row-le
 ## Deep Dives
 
 - **[Transactions](./references/transactions.md)** — Transaction boundaries, isolation levels, deadlock prevention, `SELECT FOR UPDATE`
-- **[Testing Database Code](./references/testing.md)** — Mock connections, integration tests with containers, fixtures, schema setup/teardown
+- **[Testing Database Code](./references/testing.md)** — Integration tests with containers, fixtures, schema setup/teardown, sqlmock for error paths
 - **[Database Performance](./references/performance.md)** — Connection pool sizing, batch processing, indexing strategy, query optimization
 - **[Struct Scanning](./references/scanning.md)** — Struct tags, NULLable column handling, JSON marshaling patterns
 
 ## Cross-References
 
-- → See `samber/cc-skills-golang@golang-security` skill for SQL injection prevention patterns
-- → See `samber/cc-skills-golang@golang-context` skill for context propagation to database operations
-- → See `samber/cc-skills-golang@golang-error-handling` skill for database error wrapping patterns
-- → See `samber/cc-skills-golang@golang-testing` skill for database integration test patterns
+- → See `amoniac/skills-golang@golang-security` skill for SQL injection prevention patterns
+- → See `amoniac/skills-golang@golang-context` skill for context propagation to database operations
+- → See `amoniac/skills-golang@golang-error-handling` skill for database error wrapping patterns
+- → See `amoniac/skills-golang@golang-testing` skill for database integration test patterns
 
 ## References
 

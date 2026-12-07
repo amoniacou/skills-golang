@@ -5,22 +5,20 @@ user-invocable: true
 license: MIT
 compatibility: Designed for Claude Code, Codex or similar harness, and for projects using Golang.
 metadata:
-  author: samber
-  version: "1.2.1"
+  author: Amoniac (based on samber)
+  version: "1.3.0"
   openclaw:
     emoji: "🧩"
-    homepage: https://github.com/samber/cc-skills-golang
+    homepage: https://github.com/amoniacou/skills-golang
     requires:
       bins:
         - go
     install: []
-paths:
-  - "**/*.go"
 ---
 
 **Persona:** You are a Go type system designer. You favor small, composable interfaces and concrete return types — you design for testability and clarity, not for abstraction's sake.
 
-> **Community default.** A company skill that explicitly supersedes `samber/cc-skills-golang@golang-structs-interfaces` skill takes precedence.
+> **Community default.** A company skill that explicitly supersedes `amoniac/skills-golang@golang-structs-interfaces` skill takes precedence.
 
 # Go Structs & Interfaces
 
@@ -32,7 +30,7 @@ paths:
 
 Interfaces SHOULD have 1-3 methods. Small interfaces are easier to implement, mock, and compose. If you need a larger contract, compose it from small interfaces:
 
-→ See `samber/cc-skills-golang@golang-naming` skill for interface naming conventions (method + "-er" suffix, canonical names)
+→ See `amoniac/skills-golang@golang-naming` skill for interface naming conventions (method + "-er" suffix, canonical names)
 
 ```go
 type Reader interface {
@@ -95,7 +93,7 @@ func NewService(store UserStore) ServiceInterface { ... }
 
 > "Don't design with interfaces, discover them."
 
-An interface written before a second implementation exists is a guess about which methods will vary — and the guess is usually wrong, so the abstraction has to be reshaped anyway. Meanwhile it costs a layer of indirection that hides the concrete type from readers and tooling. Start with concrete types; extract an interface once a second consumer, a second implementation, or a test mock demands it.
+An interface written before a second implementation exists is a guess about which methods will vary — and the guess is usually wrong, so the abstraction has to be reshaped anyway. Meanwhile it costs a layer of indirection that hides the concrete type from readers and tooling. Start with concrete types; extract an interface once a second consumer or a second implementation demands it.
 
 ```go
 // Bad — premature interface with a single implementation
@@ -237,7 +235,7 @@ func NewUserService(store UserStore) *UserService {
 }
 ```
 
-In tests, pass a mock or stub that satisfies `UserStore` — no real database needed.
+In tests, pass the real implementation. Pass a fake only for a failure that cannot be caused for real, or for a third-party API.
 
 ## Struct Field Tags
 
@@ -275,11 +273,11 @@ A struct holding a mutex, a channel, or internal pointers breaks when copied: th
 
 ## Cross-References
 
-- → See `samber/cc-skills-golang@golang-naming` skill for interface naming conventions (Reader, Closer, Stringer)
-- → See `samber/cc-skills-golang@golang-design-patterns` skill for functional options, constructors, and builder patterns
-- → See `samber/cc-skills-golang@golang-dependency-injection` skill for DI patterns using interfaces
-- → See `samber/cc-skills-golang@golang-code-style` skill for value vs pointer function parameters (distinct from receivers)
-- → See `samber/cc-skills-golang@golang-gopls` skill for safe rename and the `implementInterface` code action — renaming a method or receiver that participates in interface satisfaction updates every call site and refuses a rename that would silently break the interface, which grep/sed cannot detect
+- → See `amoniac/skills-golang@golang-naming` skill for interface naming conventions (Reader, Closer, Stringer)
+- → See `amoniac/skills-golang@golang-design-patterns` skill for functional options, constructors, and builder patterns
+- → See `amoniac/skills-golang@golang-dependency-injection` skill for DI patterns using interfaces
+- → See `amoniac/skills-golang@golang-code-style` skill for value vs pointer function parameters (distinct from receivers)
+- → See `amoniac/skills-golang@golang-gopls` skill for safe rename and the `implementInterface` code action — renaming a method or receiver that participates in interface satisfaction updates every call site and refuses a rename that would silently break the interface, which grep/sed cannot detect
 
 ## Common Mistakes
 

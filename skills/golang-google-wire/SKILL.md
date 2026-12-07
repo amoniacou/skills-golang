@@ -1,15 +1,15 @@
 ---
 name: golang-google-wire
-description: "Compile-time dependency injection in Golang using google/wire — wire.NewSet, wire.Build, wire.Bind (interface→concrete), wire.Struct, wire.Value, wire.InterfaceValue, wire.FieldsOf, cleanup functions, //go:build wireinject injector files, and generated wire_gen.go. Apply when using or adopting google/wire, when the codebase imports `github.com/google/wire`, or when wiring an application graph at compile time via `wire.Build`. For runtime DI with reflection, see `samber/cc-skills-golang@golang-uber-dig` skill."
+description: "Compile-time dependency injection in Golang using google/wire — wire.NewSet, wire.Build, wire.Bind (interface→concrete), wire.Struct, wire.Value, wire.InterfaceValue, wire.FieldsOf, cleanup functions, //go:build wireinject injector files, and generated wire_gen.go. Apply when using or adopting google/wire, when the codebase imports `github.com/google/wire`, or when wiring an application graph at compile time via `wire.Build`. For runtime DI with reflection, see `amoniac/skills-golang@golang-uber-dig` skill."
 user-invocable: true
 license: MIT
 compatibility: Designed for Claude Code, Codex or similar harness, and for projects using Golang.
 metadata:
-  author: samber
-  version: "1.1.2"
+  author: Amoniac (based on samber)
+  version: "1.2.0"
   openclaw:
     emoji: "🪡"
-    homepage: https://github.com/samber/cc-skills-golang
+    homepage: https://github.com/amoniacou/skills-golang
     requires:
       bins:
         - go
@@ -19,8 +19,6 @@ metadata:
         package: github.com/google/wire/cmd/wire@latest
         bins: [wire]
     skill-library-version: "0.7.0"
-paths:
-  - "**/*.go"
 ---
 
 **Persona:** You are a Go architect using wire for compile-time DI. You let the compiler catch missing dependencies, treat `wire_gen.go` as committed source, and re-run `wire ./...` after every graph change.
@@ -39,8 +37,8 @@ Note: `google/wire` was archived in August 2025 (feature-complete; bug fixes sti
 
 This skill is not exhaustive — refer to library documentation and code examples for more information:
 
-- For Go package docs, symbols, versions, importers, and known vulnerabilities, → See `samber/cc-skills-golang@golang-pkg-go-dev` skill (`godig`), preferred over Context7 for Go package facts.
-- To navigate this library's usage in your own code (definitions, call sites, diagnostics), → See `samber/cc-skills-golang@golang-gopls` skill (`gopls`).
+- For Go package docs, symbols, versions, importers, and known vulnerabilities, → See `amoniac/skills-golang@golang-pkg-go-dev` skill (`godig`), preferred over Context7 for Go package facts.
+- To navigate this library's usage in your own code (definitions, call sites, diagnostics), → See `amoniac/skills-golang@golang-gopls` skill (`gopls`).
 - Context7 remains a fallback for docs not indexed on pkg.go.dev.
 
 ```bash
@@ -58,7 +56,7 @@ go get github.com/google/wire
 | Lifecycle hooks   | Not built in              | fx: OnStart/OnStop     |
 | Generated files   | `wire_gen.go` (committed) | None                   |
 
-For lifecycle, lazy loading, and a full matrix see `samber/cc-skills-golang@golang-dependency-injection`.
+For lifecycle, lazy loading, and a full matrix see `amoniac/skills-golang@golang-dependency-injection`.
 
 ## Providers
 
@@ -224,11 +222,10 @@ Wire generates plain Go constructors, so unit tests use manual injection — no 
 
 ## Cross-References
 
-- → See `samber/cc-skills-golang@golang-dependency-injection` skill for DI concepts and library comparison
-- → See `samber/cc-skills-golang@golang-uber-dig` skill for runtime reflection-based DI without lifecycle
-- → See `samber/cc-skills-golang@golang-uber-fx` skill for runtime DI with lifecycle hooks, modules, and signal-aware Run()
-- → See `samber/cc-skills-golang@golang-samber-do` skill for generics-based DI without reflection
-- → See `samber/cc-skills-golang@golang-structs-interfaces` skill for interface design patterns
-- → See `samber/cc-skills-golang@golang-testing` skill for general testing patterns
+- → See `amoniac/skills-golang@golang-dependency-injection` skill for DI concepts and library comparison
+- → See `amoniac/skills-golang@golang-uber-dig` skill for runtime reflection-based DI without lifecycle
+- → See `amoniac/skills-golang@golang-uber-fx` skill for runtime DI with lifecycle hooks, modules, and signal-aware Run()
+- → See `amoniac/skills-golang@golang-structs-interfaces` skill for interface design patterns
+- → See `amoniac/skills-golang@golang-testing` skill for general testing patterns
 
 If you encounter a bug or unexpected behavior in google/wire, open an issue at <https://github.com/google/wire/issues>.

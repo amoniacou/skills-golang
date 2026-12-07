@@ -206,4 +206,4 @@ slices.EqualFunc(a, b, func(x, y Item) bool {
 })
 ```
 
-→ See `samber/cc-skills-golang@golang-modernize` skill for Go 1.22+ loop variable semantics.
+→ See `amoniac/skills-golang@golang-modernize` skill for Go 1.22+ loop variable semantics.

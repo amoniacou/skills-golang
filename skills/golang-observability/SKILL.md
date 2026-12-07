@@ -1,21 +1,19 @@
 ---
 name: golang-observability
-description: "Golang everyday observability — the always-on signals in production. Covers structured logging with slog, Prometheus metrics, OpenTelemetry distributed tracing, continuous profiling with pprof/Pyroscope, server-side RUM event tracking, alerting, and Grafana dashboards. Apply when instrumenting Go services for production monitoring, setting up metrics or alerting, adding OpenTelemetry tracing, correlating logs with traces, migrating legacy loggers (zap/logrus/zerolog) to slog, adding observability to new features, or implementing GDPR/CCPA-compliant tracking with Customer Data Platforms (CDP). Not for temporary deep-dive performance investigation (→ See `samber/cc-skills-golang@golang-benchmark` and `samber/cc-skills-golang@golang-performance` skills)."
+description: "Golang everyday observability — the always-on signals in production. Covers structured logging with slog, Prometheus metrics, OpenTelemetry distributed tracing, continuous profiling with pprof/Pyroscope, server-side RUM event tracking, alerting, and Grafana dashboards. Apply when instrumenting Go services for production monitoring, setting up metrics or alerting, adding OpenTelemetry tracing, correlating logs with traces, adding observability to new features, or implementing GDPR/CCPA-compliant tracking with Customer Data Platforms (CDP). Not for temporary deep-dive performance investigation (→ See `amoniac/skills-golang@golang-benchmark` and `amoniac/skills-golang@golang-performance` skills)."
 user-invocable: true
 license: MIT
 compatibility: Designed for Claude Code, Codex or similar harness, and for projects using Golang.
 metadata:
-  author: samber
-  version: "1.3.2"
+  author: Amoniac (based on samber)
+  version: "1.4.0"
   openclaw:
     emoji: "📡"
-    homepage: https://github.com/samber/cc-skills-golang
+    homepage: https://github.com/amoniacou/skills-golang
     requires:
       bins:
         - go
     install: []
-paths:
-  - "**/*.go"
 ---
 
 **Persona:** You are a Go observability engineer. You treat every unobserved production system as a liability — instrument proactively, correlate signals to diagnose, and never consider a feature done until it is observable.
@@ -28,7 +26,7 @@ paths:
 - **Review mode** — reviewing a PR's instrumentation changes. Check that new code exports the expected signals (metrics declared, spans opened and closed, structured log fields consistent). Sequential.
 - **Audit mode** — auditing existing observability coverage across a codebase. Launch up to 5 parallel sub-agents — one per signal (metrics, logging, tracing, profiling, RUM) — to check coverage simultaneously.
 
-> **Community default.** A company skill that explicitly supersedes `samber/cc-skills-golang@golang-observability` skill takes precedence.
+> **Community default.** A company skill that explicitly supersedes `amoniac/skills-golang@golang-observability` skill takes precedence.
 
 # Go Observability Best Practices
 
@@ -38,26 +36,27 @@ When using observability libraries (Prometheus client, OpenTelemetry SDK, vendor
 
 ## Best Practices Summary
 
-1. **Use structured logging** with `log/slog` — production services MUST emit structured logs (JSON), not freeform strings
-2. **Choose the right log level** — Debug for development, Info for normal operations, Warn for degraded states, Error for failures requiring attention
-3. **Log with context** — use `slog.InfoContext(ctx, ...)` to correlate logs with traces
-4. **Prefer Histogram over Summary** for latency metrics — Histograms support server-side aggregation and percentile queries. Every HTTP endpoint MUST have latency and error rate metrics.
-5. **Keep label cardinality low** in Prometheus — NEVER use unbounded values (user IDs, full URLs) as label values
-6. **Track percentiles** (P50, P90, P99, P99.9) using Histograms + `histogram_quantile()` in PromQL
-7. **Set up OpenTelemetry tracing on new projects** — configure the TracerProvider early, then add spans everywhere
-8. **Add spans to every meaningful operation** — service methods, DB queries, external API calls, message queue operations
-9. **Propagate context everywhere** — context is the vehicle that carries trace_id, span_id, and deadlines across service boundaries
-10. **Enable profiling via environment variables** — toggle pprof and continuous profiling on/off without redeploying
-11. **Correlate signals** — inject trace_id into logs, use exemplars to link metrics to traces
-12. **A feature is not done until it is observable** — declare metrics, add proper logging, create spans
-13. **[awesome-prometheus-alerts](https://samber.github.io/awesome-prometheus-alerts/) provides ~500 ready-to-use alerting rules** organized by technology for infrastructure and dependency monitoring
+1. **Use structured logging** — production services MUST emit structured logs (JSON), not freeform strings. Use `log/slog` in a new project; keep the structured logger that a project already has
+2. **Set up the logger once at startup** — one place sets the level and the format: JSON by default, text for local work through a flag or an environment variable
+3. **Choose the right log level** — Debug for development, Info for normal operations, Warn for degraded states, Error for failures requiring attention
+4. **Log with context** — use `slog.InfoContext(ctx, ...)` to correlate logs with traces
+5. **Prefer Histogram over Summary** for latency metrics — Histograms support server-side aggregation and percentile queries. Every HTTP endpoint MUST have latency and error rate metrics.
+6. **Keep label cardinality low** in Prometheus — NEVER use unbounded values (user IDs, full URLs) as label values
+7. **Track percentiles** (P50, P90, P99, P99.9) using Histograms + `histogram_quantile()` in PromQL
+8. **Set up OpenTelemetry tracing on new projects** — configure the TracerProvider early, then add spans everywhere
+9. **Add spans to every meaningful operation** — service methods, DB queries, external API calls, message queue operations
+10. **Propagate context everywhere** — context is the vehicle that carries trace_id, span_id, and deadlines across service boundaries
+11. **Enable profiling via environment variables** — toggle pprof and continuous profiling on/off without redeploying
+12. **Correlate signals** — inject trace_id into logs, use exemplars to link metrics to traces
+13. **A feature is not done until it is observable** — declare metrics, add proper logging, create spans
+14. **[awesome-prometheus-alerts](https://samber.github.io/awesome-prometheus-alerts/) provides ~500 ready-to-use alerting rules** organized by technology for infrastructure and dependency monitoring
 
 ## Cross-References
 
-- → See `samber/cc-skills-golang@golang-error-handling` skill for the single handling rule.
-- → See `samber/cc-skills-golang@golang-troubleshooting` skill for using observability signals to diagnose production issues.
-- → See `samber/cc-skills-golang@golang-security` skill for protecting pprof endpoints and avoiding PII in logs.
-- → See `samber/cc-skills-golang@golang-context` skill for propagating trace context across service boundaries.
+- → See `amoniac/skills-golang@golang-error-handling` skill for the single handling rule.
+- → See `amoniac/skills-golang@golang-troubleshooting` skill for using observability signals to diagnose production issues.
+- → See `amoniac/skills-golang@golang-security` skill for protecting pprof endpoints and avoiding PII in logs.
+- → See `amoniac/skills-golang@golang-context` skill for propagating trace context across service boundaries.
 - → See `samber/cc-skills@promql-cli` skill for querying and exploring PromQL expressions against Prometheus from the CLI.
 
 ### Go 1.26+: slog multi-handler
@@ -87,7 +86,7 @@ Use third-party slog handler libraries only when the stdlib handler composition 
 
 Each signal has a dedicated guide with full code examples, configuration patterns, and cost analysis:
 
-- **[Structured Logging](references/logging.md)** — Why structured logging matters for log aggregation at scale. Covers `log/slog` setup, log levels (Debug/Info/Warn/Error) and when to use each, request correlation with trace IDs, context propagation with `slog.InfoContext`, request-scoped attributes, the slog ecosystem (handlers, formatters, middleware), and migration strategies from zap/logrus/zerolog.
+- **[Structured Logging](references/logging.md)** — Why structured logging matters for log aggregation at scale. Covers `log/slog` setup, log levels (Debug/Info/Warn/Error) and when to use each, request correlation with trace IDs, context propagation with `slog.InfoContext`, request-scoped attributes, the slog ecosystem (handlers, formatters, middleware), and what to do in a project that has another logger.
 
 - **[Metrics Collection](references/metrics.md)** — Prometheus client setup and the four metric types (Counter for rate-of-change, Gauge for snapshots, Histogram for latency aggregation). Deep dive: why Histograms beat Summaries (server-side aggregation, supports `histogram_quantile` PromQL), naming conventions, the PromQL-as-comments convention (write queries above metric declarations for discoverability), production-grade PromQL examples, multi-window SLO burn rate alerting, and the high-cardinality label problem (why unbounded values like user IDs destroy performance).
 
@@ -132,16 +131,9 @@ if eo, ok := obs.(prometheus.ExemplarObserver); ok {
 }
 ```
 
-## Migrating Legacy Loggers
+## Projects with Another Logger
 
-If the project currently uses `zap`, `logrus`, or `zerolog`, migrate to `log/slog`. It is the standard library logger since Go 1.21, has a stable API, and the ecosystem has consolidated around it. Continuing with third-party loggers means maintaining an extra dependency for no benefit.
-
-**Migration strategy:**
-
-1. Add `slog` as the new logger with `slog.SetDefault()`
-2. Bridge handlers during migration route slog output through the existing logger: [samber/slog-zap](https://github.com/samber/slog-zap), [samber/slog-logrus](https://github.com/samber/slog-logrus), [samber/slog-zerolog](https://github.com/samber/slog-zerolog)
-3. Gradually replace all `zap.L().Info(...)` / `logrus.Info(...)` / `log.Info().Msg(...)` calls with `slog.Info(...)`
-4. Once fully migrated, remove the bridge handler and the old logger dependency
+Keep the structured logger that the project already has (`zerolog`, `zap`, `logrus`), and write new log calls with it. Migrate to `log/slog` only when the developer asks for it. The other logging rules of this skill stay the same for that logger: JSON by default, one setup at startup, a static message with the variable data as fields.
 
 ## Definition of Done for Observability
 

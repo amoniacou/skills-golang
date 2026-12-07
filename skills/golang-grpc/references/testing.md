@@ -239,11 +239,9 @@ func TestGetUser_DeadlineExceeded(t *testing.T) {
 
 ## Integration Test Patterns
 
-For tests that hit real dependencies (database, external services), use build tags to separate them:
+Tests that hit real dependencies (database, external services) run with plain `go test ./...`, without a build tag:
 
 ```go
-//go:build integration
-
 func TestUserService_Integration(t *testing.T) {
     // Connect to real gRPC server
     conn, err := grpc.NewClient("localhost:50051",
@@ -275,10 +273,4 @@ func TestUserService_Integration(t *testing.T) {
         t.Errorf("name = %q, want %q", got.User.Name, "integration-test")
     }
 }
-```
-
-Run integration tests separately:
-
-```bash
-go test -tags=integration ./...
 ```

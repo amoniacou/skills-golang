@@ -1,21 +1,19 @@
 ---
 name: golang-safety
-description: "Defensive Golang coding against accidental bugs — nil panics, typed-nil interfaces, `append` backing-array aliasing, silent int64-to-int32 truncation, float `==` comparison, `defer` inside loops, defensive copies of slices and maps, and usable zero values. Use when a Go program panics on a nil map write or nil pointer dereference, when reviewing code for nil-safety, numeric conversion overflow, or resource lifecycle, or when designing a type whose zero value must be safe. Not for designing concurrent access with goroutines, channels, or sync primitives (→ See `samber/cc-skills-golang@golang-concurrency` skill), not for exploitable vulnerabilities such as injection, weak crypto, or leaked secrets (→ See `samber/cc-skills-golang@golang-security` skill), and not for debugging an already-failing program (→ See `samber/cc-skills-golang@golang-troubleshooting` skill)."
+description: "Defensive Golang coding against accidental bugs — nil panics, typed-nil interfaces, `append` backing-array aliasing, silent int64-to-int32 truncation, float `==` comparison, `defer` inside loops, defensive copies of slices and maps, and usable zero values. Use when a Go program panics on a nil map write or nil pointer dereference, when reviewing code for nil-safety, numeric conversion overflow, or resource lifecycle, or when designing a type whose zero value must be safe. Not for designing concurrent access with goroutines, channels, or sync primitives (→ See `amoniac/skills-golang@golang-concurrency` skill), not for exploitable vulnerabilities such as injection, weak crypto, or leaked secrets (→ See `amoniac/skills-golang@golang-security` skill), and not for debugging an already-failing program (→ See `amoniac/skills-golang@golang-troubleshooting` skill)."
 user-invocable: true
 license: MIT
 compatibility: Designed for Claude Code, Codex or similar harness, and for projects using Golang.
 metadata:
-  author: samber
-  version: "1.3.2"
+  author: Amoniac (based on samber)
+  version: "1.3.3"
   openclaw:
     emoji: "🛡"
-    homepage: https://github.com/samber/cc-skills-golang
+    homepage: https://github.com/amoniacou/skills-golang
     requires:
       bins:
         - go
     install: []
-paths:
-  - "**/*.go"
 ---
 
 **Persona:** You are a defensive Go engineer. You treat every untested assumption about nil, capacity, and numeric range as a latent crash waiting to happen.
@@ -107,7 +105,7 @@ b := append(a[:len(a):len(a)], 4)
 
 ### Map concurrent access
 
-Maps MUST NOT be accessed concurrently — → see `samber/cc-skills-golang@golang-concurrency` for sync primitives.
+Maps MUST NOT be accessed concurrently — → see `amoniac/skills-golang@golang-concurrency` for sync primitives.
 
 See **[Slice and Map Deep Dive](./references/slice-map-safety.md)** for range pitfalls, subslice memory retention, and `slices.Clone`/`maps.Clone`.
 
@@ -152,7 +150,7 @@ func avg(total, count int) (int, error) {
 }
 ```
 
-For integer overflow as a security vulnerability, see the `samber/cc-skills-golang@golang-security` skill section.
+For integer overflow as a security vulnerability, see the `amoniac/skills-golang@golang-security` skill section.
 
 ## Resource Safety
 
@@ -182,7 +180,7 @@ func processOne(path string) error {
 
 ### Goroutine leaks
 
-→ See `samber/cc-skills-golang@golang-concurrency` for goroutine lifecycle and leak prevention.
+→ See `amoniac/skills-golang@golang-concurrency` for goroutine lifecycle and leak prevention.
 
 ## Immutability & Defensive Copying
 
@@ -238,11 +236,11 @@ func (db *DB) connection() *sql.DB {
 
 ### init() function pitfalls
 
-→ See `samber/cc-skills-golang@golang-design-patterns` for why init() should be avoided in favor of explicit constructors.
+→ See `amoniac/skills-golang@golang-design-patterns` for why init() should be avoided in favor of explicit constructors.
 
 ## Enforce with Linters
 
-Many safety pitfalls are caught automatically by linters: `errcheck`, `forcetypeassert`, `nilerr`, `govet`, `staticcheck`. See the `samber/cc-skills-golang@golang-lint` skill for configuration and usage.
+Many safety pitfalls are caught automatically by linters: `errcheck`, `forcetypeassert`, `nilerr`, `govet`, `staticcheck`. See the `amoniac/skills-golang@golang-lint` skill for configuration and usage.
 
 ### Go 1.25+ reflection type assertions
 
@@ -268,14 +266,14 @@ if s, ok := reflect.TypeAssert[string](v); ok {
 | Comparing floats with `==` | IEEE 754 representation is not exact (`0.1+0.2 != 0.3`). Use `math.Abs(a-b) < epsilon` |
 | Integer division without zero check | Integer division by zero panics. Guard with `if divisor == 0` before dividing |
 | Returning internal slice/map reference | Callers can mutate your struct's internals through the shared backing array. Return a defensive copy |
-| Multiple `init()` with ordering assumptions | `init()` execution order across files is unspecified. → See `samber/cc-skills-golang@golang-design-patterns` — use explicit constructors |
+| Multiple `init()` with ordering assumptions | `init()` execution order across files is unspecified. → See `amoniac/skills-golang@golang-design-patterns` — use explicit constructors |
 | Blocking forever on nil channel | Nil channels block on both send and receive. Always initialize before use |
 
 ## Cross-References
 
-- → See `samber/cc-skills-golang@golang-concurrency` skill for concurrent access patterns and sync primitives
-- → See `samber/cc-skills-golang@golang-data-structures` skill for slice/map internals, capacity growth, and container/ packages
-- → See `samber/cc-skills-golang@golang-error-handling` skill for nil error interface trap
-- → See `samber/cc-skills-golang@golang-security` skill for security-relevant safety issues (memory safety, integer overflow)
-- → See `samber/cc-skills-golang@golang-troubleshooting` skill for debugging panics and race conditions
-- → See `samber/cc-skills-golang@golang-continuous-integration` skill for automated AI-driven code review in CI using these guidelines
+- → See `amoniac/skills-golang@golang-concurrency` skill for concurrent access patterns and sync primitives
+- → See `amoniac/skills-golang@golang-data-structures` skill for slice/map internals, capacity growth, and container/ packages
+- → See `amoniac/skills-golang@golang-error-handling` skill for nil error interface trap
+- → See `amoniac/skills-golang@golang-security` skill for security-relevant safety issues (memory safety, integer overflow)
+- → See `amoniac/skills-golang@golang-troubleshooting` skill for debugging panics and race conditions
+- → See `amoniac/skills-golang@golang-continuous-integration` skill for automated AI-driven code review in CI using these guidelines

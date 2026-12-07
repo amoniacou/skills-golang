@@ -2,119 +2,16 @@
 
 ## Table of Contents
 
-- [Unit Tests with Mocks](#unit-tests-with-mocks)
-  - [Mock for service-layer tests](#mock-for-service-layer-tests)
-- [sqlmock for Query-Level Testing](#sqlmock-for-query-level-testing)
 - [Integration Tests](#integration-tests)
   - [Test database with testcontainers-go](#test-database-with-testcontainers-go)
+- [Error Paths with sqlmock](#error-paths-with-sqlmock)
 - [What to Test](#what-to-test)
-
-## Unit Tests with Mocks
-
-Define a repository interface so business logic can be tested without a database. Mock the interface with `testify/mock`:
-
-```go
-// Repository interface — the contract
-type UserRepository interface {
-    GetByID(ctx context.Context, id int64) (*User, bool, error)
-    Create(ctx context.Context, user *User) error
-}
-
-// Production implementation
-type pgUserRepository struct {
-    db *sqlx.DB
-}
-
-func (r *pgUserRepository) GetByID(ctx context.Context, id int64) (*User, bool, error) {
-    var user User
-    err := r.db.GetContext(ctx, &user, "SELECT id, name, email FROM users WHERE id = $1", id)
-    if err != nil {
-        if errors.Is(err, sql.ErrNoRows) {
-            return nil, false, nil
-        }
-        return nil, false, fmt.Errorf("querying user %d: %w", id, err)
-    }
-    return &user, true, nil
-}
-```
-
-### Mock for service-layer tests
-
-```go
-type mockUserRepo struct {
-    mock.Mock
-}
-
-func (m *mockUserRepo) GetByID(ctx context.Context, id int64) (*User, error) {
-    args := m.Called(ctx, id)
-    if args.Get(0) == nil {
-        return nil, args.Error(1)
-    }
-    return args.Get(0).(*User), args.Error(1)
-}
-
-func TestUserService_GetUser(t *testing.T) {
-    repo := new(mockUserRepo)
-    svc := NewUserService(repo)
-
-    expected := &User{ID: 1, Name: "Alice", Email: "alice@example.com"}
-    repo.On("GetByID", mock.Anything, int64(1)).Return(expected, nil)
-
-    user, err := svc.GetUser(context.Background(), 1)
-    require.NoError(t, err)
-    assert.Equal(t, expected, user)
-    repo.AssertExpectations(t)
-}
-
-func TestUserService_GetUser_NotFound(t *testing.T) {
-    repo := new(mockUserRepo)
-    svc := NewUserService(repo)
-
-    repo.On("GetByID", mock.Anything, int64(999)).Return(nil, ErrUserNotFound)
-
-    user, err := svc.GetUser(context.Background(), 999)
-    assert.Nil(t, user)
-    assert.ErrorIs(t, err, ErrUserNotFound)
-}
-```
-
-Unit tests verify business logic, not SQL correctness. They run fast and without external dependencies.
-
-## sqlmock for Query-Level Testing
-
-When you need to verify exact SQL without a real database, use [DATA-DOG/go-sqlmock](https://github.com/DATA-DOG/go-sqlmock):
-
-```go
-func TestGetByID_sqlmock(t *testing.T) {
-    db, mock, err := sqlmock.New()
-    require.NoError(t, err)
-    defer db.Close()
-
-    sqlxDB := sqlx.NewDb(db, "postgres")
-    repo := &pgUserRepository{db: sqlxDB}
-
-    rows := sqlmock.NewRows([]string{"id", "name", "email"}).
-        AddRow(1, "Alice", "alice@example.com")
-    mock.ExpectQuery("SELECT id, name, email FROM users WHERE id = \\$1").
-        WithArgs(1).
-        WillReturnRows(rows)
-
-    user, err := repo.GetByID(context.Background(), 1)
-    require.NoError(t, err)
-    assert.Equal(t, "Alice", user.Name)
-    assert.NoError(t, mock.ExpectationsWereMet())
-}
-```
-
-sqlmock is useful for verifying query structure and error handling paths, but it does not validate that your SQL is correct against a real database schema.
 
 ## Integration Tests
 
-Integration tests run against a real database. Gate them with build tags so `go test ./...` skips them by default:
+Integration tests run against a real database, and plain `go test ./...` runs them: the suite starts the database with testcontainers-go, or reads `TEST_DATABASE_URL` of a database that docker-compose started. Do not hide them behind a build tag — a tag is for a tier that `go test` cannot start itself, and a test that needs a tag stops running without notice.
 
 ```go
-//go:build integration
-
 package repository_test
 
 import (
@@ -168,10 +65,10 @@ func TestUserRepoSuite(t *testing.T) {
 }
 ```
 
-Run integration tests:
+Run them:
 
 ```bash
-go test -tags=integration -v ./internal/repository/...
+go test -v ./internal/repository/...
 ```
 
 ### Test database with testcontainers-go
@@ -201,21 +98,41 @@ func (s *UserRepoSuite) SetupSuite() {
 }
 ```
 
+## Error Paths with sqlmock
+
+Use [DATA-DOG/go-sqlmock](https://github.com/DATA-DOG/go-sqlmock) only for an error that a real database does not produce on demand: a lost connection, a deadlock, a timeout. It does not check that the SQL is correct for the schema, so "not found" and constraint violations belong to the integration tests.
+
+```go
+func TestGetByID_ConnectionLost(t *testing.T) {
+    db, mock, err := sqlmock.New()
+    require.NoError(t, err)
+    defer db.Close()
+
+    repo := NewUserRepository(sqlx.NewDb(db, "postgres"))
+
+    mock.ExpectQuery("SELECT").WithArgs(1).WillReturnError(sql.ErrConnDone)
+
+    _, err = repo.GetByID(context.Background(), 1)
+    require.ErrorIs(t, err, sql.ErrConnDone)
+    require.NoError(t, mock.ExpectationsWereMet())
+}
+```
+
 ## What to Test
 
-| What                      | Unit test (mock) | Integration test |
-| ------------------------- | :--------------: | :--------------: |
-| Business logic            |        ✓         |                  |
-| SQL correctness           |                  |        ✓         |
-| Error paths (not found)   |        ✓         |        ✓         |
-| Transaction boundaries    |                  |        ✓         |
-| NULL handling round-trips |                  |        ✓         |
-| Constraint violations     |                  |        ✓         |
-| Query performance         |                  | ✓ (with EXPLAIN) |
+| What | Mock | Real database |
+| --- | :-: | :-: |
+| Business logic | — | ✓ |
+| SQL correctness | — | ✓ |
+| Not found, constraint violations | — | ✓ |
+| Errors that cannot be caused for real (lost connection, deadlock, timeout) | ✓ | — |
+| Transaction boundaries | — | ✓ |
+| NULL handling round-trips | — | ✓ |
+| Query performance | — | ✓ (with EXPLAIN) |
 
-- Unit tests MUST use mocks (interface mocks or sqlmock) — no real database connections.
-- Integration tests MUST use build tags (`//go:build integration`) to separate from unit tests.
+- Use a mock or sqlmock only for an error path that the real database cannot produce reliably — never to replace the database in a test of business logic.
+- Integration tests MUST run with plain `go test ./...`, with no build tag; in CI a missing database MUST fail the suite, not skip it.
 - Integration tests SHOULD use testcontainers-go for reproducible database environments in CI.
 - NEVER test against production databases.
 
-→ See `samber/cc-skills-golang@golang-testing` skill for general test patterns and CI configuration.
+→ See `amoniac/skills-golang@golang-testing` skill for general test patterns and CI configuration.

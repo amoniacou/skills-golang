@@ -1,70 +1,61 @@
 # Golang skills — full catalog by category
 
-42 skills. Skills marked ⭐️ are recommended for all Go projects. Skills marked ⚙️ can be superseded by a company-specific skill.
+37 skills. Skills marked ⭐️ are recommended for all Go projects. Skills marked ⚙️ can be superseded by a company-specific skill.
 
 ---
 
 ## Table of Contents
 
 - [Code Quality](#code-quality)
-  - [`samber/cc-skills-golang@golang-code-style` ⭐️ ⚙️](#sambercc-skills-golanggolang-code-style-%EF%B8%8F-%EF%B8%8F)
-  - [`samber/cc-skills-golang@golang-documentation` ⭐️ ⚙️](#sambercc-skills-golanggolang-documentation-%EF%B8%8F-%EF%B8%8F)
-  - [`samber/cc-skills-golang@golang-error-handling` ⭐️ ⚙️](#sambercc-skills-golanggolang-error-handling-%EF%B8%8F-%EF%B8%8F)
-  - [`samber/cc-skills-golang@golang-lint`](#sambercc-skills-golanggolang-lint)
-  - [`samber/cc-skills-golang@golang-naming` ⭐️ ⚙️](#sambercc-skills-golanggolang-naming-%EF%B8%8F-%EF%B8%8F)
-  - [`samber/cc-skills-golang@golang-safety` ⭐️](#sambercc-skills-golanggolang-safety-%EF%B8%8F)
-  - [`samber/cc-skills-golang@golang-security` ⭐️ 🧠](#sambercc-skills-golanggolang-security-%EF%B8%8F-)
-  - [`samber/cc-skills-golang@golang-structs-interfaces` ⚙️](#sambercc-skills-golanggolang-structs-interfaces-%EF%B8%8F)
+  - [`amoniac/skills-golang@golang-code-style` ⭐️ ⚙️](#amoniacskills-golanggolang-code-style-%EF%B8%8F-%EF%B8%8F)
+  - [`amoniac/skills-golang@golang-documentation` ⭐️ ⚙️](#amoniacskills-golanggolang-documentation-%EF%B8%8F-%EF%B8%8F)
+  - [`amoniac/skills-golang@golang-error-handling` ⭐️ ⚙️](#amoniacskills-golanggolang-error-handling-%EF%B8%8F-%EF%B8%8F)
+  - [`amoniac/skills-golang@golang-lint`](#amoniacskills-golanggolang-lint)
+  - [`amoniac/skills-golang@golang-naming` ⭐️ ⚙️](#amoniacskills-golanggolang-naming-%EF%B8%8F-%EF%B8%8F)
+  - [`amoniac/skills-golang@golang-safety` ⭐️](#amoniacskills-golanggolang-safety-%EF%B8%8F)
+  - [`amoniac/skills-golang@golang-security` ⭐️ 🧠](#amoniacskills-golanggolang-security-%EF%B8%8F-)
+  - [`amoniac/skills-golang@golang-structs-interfaces` ⚙️](#amoniacskills-golanggolang-structs-interfaces-%EF%B8%8F)
 - [Architecture & Design](#architecture--design)
-  - [`samber/cc-skills-golang@golang-concurrency` ⚙️](#sambercc-skills-golanggolang-concurrency-%EF%B8%8F)
-  - [`samber/cc-skills-golang@golang-context` ⚙️](#sambercc-skills-golanggolang-context-%EF%B8%8F)
-  - [`samber/cc-skills-golang@golang-data-structures` ⭐️](#sambercc-skills-golanggolang-data-structures-%EF%B8%8F)
-  - [`samber/cc-skills-golang@golang-database` ⭐️ ⚙️](#sambercc-skills-golanggolang-database-%EF%B8%8F-%EF%B8%8F)
-  - [`samber/cc-skills-golang@golang-dependency-injection` ⚙️](#sambercc-skills-golanggolang-dependency-injection-%EF%B8%8F)
-  - [`samber/cc-skills-golang@golang-design-patterns` ⭐️ ⚙️](#sambercc-skills-golanggolang-design-patterns-%EF%B8%8F-%EF%B8%8F)
-  - [`samber/cc-skills-golang@golang-modernize` ⭐️](#sambercc-skills-golanggolang-modernize-%EF%B8%8F)
+  - [`amoniac/skills-golang@golang-concurrency` ⚙️](#amoniacskills-golanggolang-concurrency-%EF%B8%8F)
+  - [`amoniac/skills-golang@golang-context` ⚙️](#amoniacskills-golanggolang-context-%EF%B8%8F)
+  - [`amoniac/skills-golang@golang-data-structures` ⭐️](#amoniacskills-golanggolang-data-structures-%EF%B8%8F)
+  - [`amoniac/skills-golang@golang-database` ⭐️ ⚙️](#amoniacskills-golanggolang-database-%EF%B8%8F-%EF%B8%8F)
+  - [`amoniac/skills-golang@golang-dependency-injection` ⚙️](#amoniacskills-golanggolang-dependency-injection-%EF%B8%8F)
+  - [`amoniac/skills-golang@golang-design-patterns` ⭐️ ⚙️](#amoniacskills-golanggolang-design-patterns-%EF%B8%8F-%EF%B8%8F)
+  - [`amoniac/skills-golang@golang-modernize` ⭐️](#amoniacskills-golanggolang-modernize-%EF%B8%8F)
 - [QA & Performance](#qa--performance)
-  - [`samber/cc-skills-golang@golang-benchmark` 🧠](#sambercc-skills-golanggolang-benchmark-)
-  - [`samber/cc-skills-golang@golang-observability` ⚙️](#sambercc-skills-golanggolang-observability-%EF%B8%8F)
-  - [`samber/cc-skills-golang@golang-performance` 🧠](#sambercc-skills-golanggolang-performance-)
-  - [`samber/cc-skills-golang@golang-testing` ⭐️ 🧠 ⚙️](#sambercc-skills-golanggolang-testing-%EF%B8%8F--%EF%B8%8F)
-  - [`samber/cc-skills-golang@golang-troubleshooting` ⭐️ 🧠](#sambercc-skills-golanggolang-troubleshooting-%EF%B8%8F-)
+  - [`amoniac/skills-golang@golang-benchmark` 🧠](#amoniacskills-golanggolang-benchmark-)
+  - [`amoniac/skills-golang@golang-observability` ⚙️](#amoniacskills-golanggolang-observability-%EF%B8%8F)
+  - [`amoniac/skills-golang@golang-performance` 🧠](#amoniacskills-golanggolang-performance-)
+  - [`amoniac/skills-golang@golang-testing` ⭐️ 🧠 ⚙️](#amoniacskills-golanggolang-testing-%EF%B8%8F--%EF%B8%8F)
+  - [`amoniac/skills-golang@golang-troubleshooting` ⭐️ 🧠](#amoniacskills-golanggolang-troubleshooting-%EF%B8%8F-)
 - [Project Setup](#project-setup)
-  - [`samber/cc-skills-golang@golang-cli`](#sambercc-skills-golanggolang-cli)
-  - [`samber/cc-skills-golang@golang-continuous-integration`](#sambercc-skills-golanggolang-continuous-integration)
-  - [`samber/cc-skills-golang@golang-dependency-management`](#sambercc-skills-golanggolang-dependency-management)
-  - [`samber/cc-skills-golang@golang-pkg-go-dev`](#sambercc-skills-golanggolang-pkg-go-dev)
-  - [`samber/cc-skills-golang@golang-popular-libraries`](#sambercc-skills-golanggolang-popular-libraries)
-  - [`samber/cc-skills-golang@golang-project-layout`](#sambercc-skills-golanggolang-project-layout)
-  - [`samber/cc-skills-golang@golang-stay-updated`](#sambercc-skills-golanggolang-stay-updated)
+  - [`amoniac/skills-golang@golang-cli`](#amoniacskills-golanggolang-cli)
+  - [`amoniac/skills-golang@golang-continuous-integration`](#amoniacskills-golanggolang-continuous-integration)
+  - [`amoniac/skills-golang@golang-dependency-management`](#amoniacskills-golanggolang-dependency-management)
+  - [`amoniac/skills-golang@golang-pkg-go-dev`](#amoniacskills-golanggolang-pkg-go-dev)
+  - [`amoniac/skills-golang@golang-popular-libraries`](#amoniacskills-golanggolang-popular-libraries)
+  - [`amoniac/skills-golang@golang-project-layout`](#amoniacskills-golanggolang-project-layout)
+  - [`amoniac/skills-golang@golang-stay-updated`](#amoniacskills-golanggolang-stay-updated)
 - [APIs](#apis)
-  - [`samber/cc-skills-golang@golang-graphql`](#sambercc-skills-golanggolang-graphql)
-  - [`samber/cc-skills-golang@golang-grpc`](#sambercc-skills-golanggolang-grpc)
-  - [`samber/cc-skills-golang@golang-swagger`](#sambercc-skills-golanggolang-swagger)
+  - [`amoniac/skills-golang@golang-graphql`](#amoniacskills-golanggolang-graphql)
+  - [`amoniac/skills-golang@golang-grpc`](#amoniacskills-golanggolang-grpc)
+  - [`amoniac/skills-golang@golang-swagger`](#amoniacskills-golanggolang-swagger)
 - [Dependency Injection](#dependency-injection)
-  - [`samber/cc-skills-golang@golang-dependency-injection` ⚙️](#sambercc-skills-golanggolang-dependency-injection-%EF%B8%8F-1)
-  - [`samber/cc-skills-golang@golang-google-wire`](#sambercc-skills-golanggolang-google-wire)
-  - [`samber/cc-skills-golang@golang-uber-dig`](#sambercc-skills-golanggolang-uber-dig)
-  - [`samber/cc-skills-golang@golang-uber-fx`](#sambercc-skills-golanggolang-uber-fx)
-  - [`samber/cc-skills-golang@golang-samber-do`](#sambercc-skills-golanggolang-samber-do)
+  - [`amoniac/skills-golang@golang-dependency-injection` ⚙️](#amoniacskills-golanggolang-dependency-injection-%EF%B8%8F-1)
+  - [`amoniac/skills-golang@golang-google-wire`](#amoniacskills-golanggolang-google-wire)
+  - [`amoniac/skills-golang@golang-uber-dig`](#amoniacskills-golanggolang-uber-dig)
+  - [`amoniac/skills-golang@golang-uber-fx`](#amoniacskills-golanggolang-uber-fx)
 - [Frameworks](#frameworks)
-  - [`samber/cc-skills-golang@golang-spf13-cobra`](#sambercc-skills-golanggolang-spf13-cobra)
-  - [`samber/cc-skills-golang@golang-spf13-viper`](#sambercc-skills-golanggolang-spf13-viper)
-- [samber/\*](#samber)
-  - [`samber/cc-skills-golang@golang-samber-do`](#sambercc-skills-golanggolang-samber-do-1)
-  - [`samber/cc-skills-golang@golang-samber-hot`](#sambercc-skills-golanggolang-samber-hot)
-  - [`samber/cc-skills-golang@golang-samber-lo`](#sambercc-skills-golanggolang-samber-lo)
-  - [`samber/cc-skills-golang@golang-samber-mo` 🧠](#sambercc-skills-golanggolang-samber-mo-)
-  - [`samber/cc-skills-golang@golang-samber-oops`](#sambercc-skills-golanggolang-samber-oops)
-  - [`samber/cc-skills-golang@golang-samber-ro` 🧠](#sambercc-skills-golanggolang-samber-ro-)
-  - [`samber/cc-skills-golang@golang-samber-slog`](#sambercc-skills-golanggolang-samber-slog)
+  - [`amoniac/skills-golang@golang-spf13-cobra`](#amoniacskills-golanggolang-spf13-cobra)
+  - [`amoniac/skills-golang@golang-spf13-viper`](#amoniacskills-golanggolang-spf13-viper)
 - [Testing](#testing)
-  - [`samber/cc-skills-golang@golang-stretchr-testify`](#sambercc-skills-golanggolang-stretchr-testify)
-  - [`samber/cc-skills-golang@golang-testing` ⭐️ 🧠 ⚙️](#sambercc-skills-golanggolang-testing-%EF%B8%8F--%EF%B8%8F-1)
+  - [`amoniac/skills-golang@golang-stretchr-testify`](#amoniacskills-golanggolang-stretchr-testify)
+  - [`amoniac/skills-golang@golang-testing` ⭐️ 🧠 ⚙️](#amoniacskills-golanggolang-testing-%EF%B8%8F--%EF%B8%8F-1)
 
 ## Code Quality
 
-### `samber/cc-skills-golang@golang-code-style` ⭐️ ⚙️
+### `amoniac/skills-golang@golang-code-style` ⭐️ ⚙️
 
 Golang code formatting, conventions, and project-level style consistency — gofmt, goimports, line length, var declarations, blank lines, comment heuristics.
 
@@ -72,7 +63,7 @@ Use when: the user asks about formatting rules, style review, or project coding 
 
 ---
 
-### `samber/cc-skills-golang@golang-documentation` ⭐️ ⚙️
+### `amoniac/skills-golang@golang-documentation` ⭐️ ⚙️
 
 Golang documentation standards — package docs, godoc conventions, example functions, README structure, CHANGELOG, llms.txt, API reference generation.
 
@@ -80,15 +71,15 @@ Use when: writing or reviewing Go doc comments, README files, or API reference. 
 
 ---
 
-### `samber/cc-skills-golang@golang-error-handling` ⭐️ ⚙️
+### `amoniac/skills-golang@golang-error-handling` ⭐️ ⚙️
 
 Golang error handling best practices — error creation, wrapping with fmt.Errorf and errors.Is/As, sentinel errors, custom error types, panic recovery.
 
-Use when: writing or reviewing error propagation, wrapping, logging, or recovery patterns. For samber/oops specifics → `golang-samber-oops`. For preventing panics → `golang-safety`.
+Use when: writing or reviewing error propagation, wrapping, logging, or recovery patterns. For preventing panics → `golang-safety`.
 
 ---
 
-### `samber/cc-skills-golang@golang-lint`
+### `amoniac/skills-golang@golang-lint`
 
 Golang linting — golangci-lint configuration, presets, custom rules, CI integration, nolint suppressions, linter selection and output interpretation.
 
@@ -96,7 +87,7 @@ Use when: setting up or tuning golangci-lint, interpreting lint failures, or dec
 
 ---
 
-### `samber/cc-skills-golang@golang-naming` ⭐️ ⚙️
+### `amoniac/skills-golang@golang-naming` ⭐️ ⚙️
 
 Golang naming conventions across all identifier types — packages, constructors, structs, interfaces, constants, errors, receivers, acronyms, test functions. Covers MixedCaps rules, Get-prefix, and utils/helpers anti-patterns.
 
@@ -104,7 +95,7 @@ Use when: naming a new type, function, package, or constant. Not for broader for
 
 ---
 
-### `samber/cc-skills-golang@golang-safety` ⭐️
+### `amoniac/skills-golang@golang-safety` ⭐️
 
 Defensive Golang coding — prevents panics, silent data corruption, and runtime bugs. Nil safety, append aliasing, map concurrent access, float comparison, zero-value design, numeric overflow.
 
@@ -112,7 +103,7 @@ Use when: writing or reviewing code that could silently produce wrong results or
 
 ---
 
-### `samber/cc-skills-golang@golang-security` ⭐️ 🧠
+### `amoniac/skills-golang@golang-security` ⭐️ 🧠
 
 Golang security best practices — injection prevention (SQL, command, XSS), cryptography, filesystem/network safety, secrets management, cookie security, tool configuration. Audit and review modes.
 
@@ -120,7 +111,7 @@ Use when: auditing a codebase for vulnerabilities, writing security-sensitive co
 
 ---
 
-### `samber/cc-skills-golang@golang-structs-interfaces` ⚙️
+### `amoniac/skills-golang@golang-structs-interfaces` ⚙️
 
 Golang struct and interface design — composition, embedding, type assertions, interface segregation, struct tags (JSON/YAML/DB), pointer vs value receivers.
 
@@ -130,7 +121,7 @@ Use when: designing types, choosing between value vs pointer receivers, writing 
 
 ## Architecture & Design
 
-### `samber/cc-skills-golang@golang-concurrency` ⚙️
+### `amoniac/skills-golang@golang-concurrency` ⚙️
 
 Golang concurrency patterns — goroutines, channels, sync primitives, context cancellation, worker pools, fan-out/fan-in, pipelines, errgroup.
 
@@ -138,7 +129,7 @@ Use when: writing concurrent code, coordinating goroutines, or reviewing for rac
 
 ---
 
-### `samber/cc-skills-golang@golang-context` ⚙️
+### `amoniac/skills-golang@golang-context` ⚙️
 
 Idiomatic context.Context usage — creation, cancellation, timeouts, values, propagation patterns, WithoutCancel, common anti-patterns.
 
@@ -146,7 +137,7 @@ Use when: propagating deadlines and cancellation signals, or passing request-sco
 
 ---
 
-### `samber/cc-skills-golang@golang-data-structures` ⭐️
+### `amoniac/skills-golang@golang-data-structures` ⭐️
 
 Golang data structures internals and usage — slices (capacity growth, append aliasing), maps, channels, sync primitives, container/\*, generic collections, and when to use each.
 
@@ -154,7 +145,7 @@ Use when: choosing a data structure, understanding slice/map performance charact
 
 ---
 
-### `samber/cc-skills-golang@golang-database` ⭐️ ⚙️
+### `amoniac/skills-golang@golang-database` ⭐️ ⚙️
 
 Golang database access patterns — parameter binding, connection pooling, transactions, migrations, sqlboiler/sqlc code generation, query builders.
 
@@ -162,15 +153,15 @@ Use when: writing SQL queries, designing repository patterns, or configuring dat
 
 ---
 
-### `samber/cc-skills-golang@golang-dependency-injection` ⚙️
+### `amoniac/skills-golang@golang-dependency-injection` ⚙️
 
 Dependency injection patterns in Golang — constructor injection, interface-based DI, wire/dig/fx comparison, and when DI is worth the complexity.
 
-Use when: deciding whether to use DI, designing constructor signatures, or comparing DI libraries. For a specific DI library → `golang-google-wire`, `golang-uber-dig`, `golang-uber-fx`, or `golang-samber-do`.
+Use when: deciding whether to use DI, designing constructor signatures, or comparing DI libraries. For a specific DI library → `golang-google-wire`, `golang-uber-dig`, or `golang-uber-fx`.
 
 ---
 
-### `samber/cc-skills-golang@golang-design-patterns` ⭐️ ⚙️
+### `amoniac/skills-golang@golang-design-patterns` ⭐️ ⚙️
 
 Idiomatic Golang design patterns — functional options, constructors, builder pattern, middleware chains, circuit breaker, and architecture guides.
 
@@ -178,7 +169,7 @@ Use when: choosing architectural patterns, designing APIs, or implementing resil
 
 ---
 
-### `samber/cc-skills-golang@golang-modernize` ⭐️
+### `amoniac/skills-golang@golang-modernize` ⭐️
 
 Modernize Golang code using recent language features — range-over-int, min/max builtins, iterators, slices/maps/cmp/slog stdlib packages, testing patterns (t.Context, b.Loop, synctest), and tooling upgrades.
 
@@ -188,7 +179,7 @@ Use when: upgrading a codebase to a newer Go version or replacing pre-generics p
 
 ## QA & Performance
 
-### `samber/cc-skills-golang@golang-benchmark` 🧠
+### `amoniac/skills-golang@golang-benchmark` 🧠
 
 Golang benchmarking, profiling, and performance measurement — pprof, trace, CPU/memory/block profiles, flame graphs, benchstat, CI regression detection, continuous profiling.
 
@@ -196,7 +187,7 @@ Use when: measuring performance, capturing profiles, comparing benchmark runs, o
 
 ---
 
-### `samber/cc-skills-golang@golang-observability` ⚙️
+### `amoniac/skills-golang@golang-observability` ⚙️
 
 Golang production observability — structured logging (slog), Prometheus metrics, OpenTelemetry tracing, pprof profiling endpoints, alerting, Grafana dashboards.
 
@@ -204,7 +195,7 @@ Use when: instrumenting a service for production monitoring. Not for temporary d
 
 ---
 
-### `samber/cc-skills-golang@golang-performance` 🧠
+### `amoniac/skills-golang@golang-performance` 🧠
 
 Golang performance optimization — allocation reduction, CPU efficiency, memory layout, GC tuning, pooling, caching, hot-path optimization.
 
@@ -212,7 +203,7 @@ Use when: applying optimization patterns after profiling. Not for measurement me
 
 ---
 
-### `samber/cc-skills-golang@golang-testing` ⭐️ 🧠 ⚙️
+### `amoniac/skills-golang@golang-testing` ⭐️ 🧠 ⚙️
 
 Production-ready Golang tests — table-driven tests, fuzzing, fixtures, goroutine leak detection (goleak), snapshot testing, code coverage, integration tests, parallel tests.
 
@@ -220,7 +211,7 @@ Use when: writing or reviewing tests. For testify-specific APIs → `golang-stre
 
 ---
 
-### `samber/cc-skills-golang@golang-troubleshooting` ⭐️ 🧠
+### `amoniac/skills-golang@golang-troubleshooting` ⭐️ 🧠
 
 Systematic Golang debugging — common pitfalls, test-driven debugging, pprof capture, Delve debugger, race detection, GODEBUG tracing, production debugging.
 
@@ -230,7 +221,7 @@ Use when: debugging a panic, unexpected output, or hard-to-reproduce bug. Not fo
 
 ## Project Setup
 
-### `samber/cc-skills-golang@golang-cli`
+### `amoniac/skills-golang@golang-cli`
 
 Golang CLI application development — project layout, exit codes, signal handling, I/O patterns, argument parsing, terminal UX.
 
@@ -238,7 +229,7 @@ Use when: building a CLI tool from scratch. For cobra-specific APIs → `golang-
 
 ---
 
-### `samber/cc-skills-golang@golang-continuous-integration`
+### `amoniac/skills-golang@golang-continuous-integration`
 
 CI/CD pipeline configuration for Golang projects using GitHub Actions — build, test, lint, and release workflows.
 
@@ -246,7 +237,7 @@ Use when: setting up or improving a CI pipeline for a Go project.
 
 ---
 
-### `samber/cc-skills-golang@golang-dependency-management`
+### `amoniac/skills-golang@golang-dependency-management`
 
 Golang module dependency strategies — go.mod conventions, versioning, replace directives, tool dependencies, and multi-module workspaces.
 
@@ -254,7 +245,7 @@ Use when: managing go.mod, dealing with replace directives, or structuring a mul
 
 ---
 
-### `samber/cc-skills-golang@golang-pkg-go-dev`
+### `amoniac/skills-golang@golang-pkg-go-dev`
 
 Golang package and module exploration via `godig`, a pkg.go.dev API client (CLI + MCP server) — docs, symbols, versions, importers, licenses, and known vulnerabilities.
 
@@ -262,7 +253,7 @@ Use when: looking up a module's available versions, CVEs, docs/symbols, or who i
 
 ---
 
-### `samber/cc-skills-golang@golang-popular-libraries`
+### `amoniac/skills-golang@golang-popular-libraries`
 
 Curated recommendations for production-ready Golang libraries — when the stdlib is enough vs when to reach for a package.
 
@@ -270,7 +261,7 @@ Use when: choosing a library for a new concern (HTTP, logging, testing, etc.). F
 
 ---
 
-### `samber/cc-skills-golang@golang-project-layout`
+### `amoniac/skills-golang@golang-project-layout`
 
 Golang project structure and workspace setup — cmd/internal/pkg conventions, monorepo layout, CLI project structure, and when to keep things flat.
 
@@ -278,7 +269,7 @@ Use when: starting a new project or restructuring an existing one. For architect
 
 ---
 
-### `samber/cc-skills-golang@golang-stay-updated`
+### `amoniac/skills-golang@golang-stay-updated`
 
 Resources to stay current with Golang — official channels, community hubs, key people to follow, learning resources.
 
@@ -288,7 +279,7 @@ Use when: looking for ways to track Go releases, proposals, and community news.
 
 ## APIs
 
-### `samber/cc-skills-golang@golang-graphql`
+### `amoniac/skills-golang@golang-graphql`
 
 GraphQL API development in Golang using gqlgen/graphql-go — schema definition, resolvers, subscriptions, dataloader, federation.
 
@@ -296,7 +287,7 @@ Use when: building a GraphQL API in Go.
 
 ---
 
-### `samber/cc-skills-golang@golang-grpc`
+### `amoniac/skills-golang@golang-grpc`
 
 gRPC in Golang — protobuf organization, service definitions, streaming, interceptors, error codes, code generation workflow.
 
@@ -304,7 +295,7 @@ Use when: building or consuming a gRPC service. For OpenAPI/REST documentation �
 
 ---
 
-### `samber/cc-skills-golang@golang-swagger`
+### `amoniac/skills-golang@golang-swagger`
 
 OpenAPI/Swagger docs with swaggo/swag — annotation comments, code generation, framework integrations (gin, echo, fiber, chi), security definitions.
 
@@ -314,13 +305,13 @@ Use when: generating OpenAPI documentation from Go code annotations.
 
 ## Dependency Injection
 
-### `samber/cc-skills-golang@golang-dependency-injection` ⚙️
+### `amoniac/skills-golang@golang-dependency-injection` ⚙️
 
 See "Architecture & Design" section above.
 
 ---
 
-### `samber/cc-skills-golang@golang-google-wire`
+### `amoniac/skills-golang@golang-google-wire`
 
 Compile-time dependency injection with google/wire — provider sets, injector generation, wire.Build, and structured DI patterns.
 
@@ -328,7 +319,7 @@ Use when: the codebase imports `github.com/google/wire` or the team has chosen c
 
 ---
 
-### `samber/cc-skills-golang@golang-uber-dig`
+### `amoniac/skills-golang@golang-uber-dig`
 
 Reflection-based DI with uber-go/dig — Provide/Invoke, dig.In/dig.Out, named values, value groups, optional dependencies, Decorate.
 
@@ -336,7 +327,7 @@ Use when: the codebase imports `go.uber.org/dig`. For higher-level lifecycle and
 
 ---
 
-### `samber/cc-skills-golang@golang-uber-fx`
+### `amoniac/skills-golang@golang-uber-fx`
 
 Application framework with uber-go/fx — fx.New, fx.Provide/Invoke, fx.Module, lifecycle hooks, fx.Annotate, fx.Decorate, signal-aware Run.
 
@@ -344,17 +335,9 @@ Use when: the codebase imports `go.uber.org/fx`. For raw DI without lifecycle �
 
 ---
 
-### `samber/cc-skills-golang@golang-samber-do`
-
-Dependency injection with samber/do — type-safe service containers, lifecycle management, scopes, health checks, graceful shutdown.
-
-Use when: the codebase imports `github.com/samber/do`.
-
----
-
 ## Frameworks
 
-### `samber/cc-skills-golang@golang-spf13-cobra`
+### `amoniac/skills-golang@golang-spf13-cobra`
 
 CLI command trees with spf13/cobra — command hierarchy, RunE hooks, flag management, shell completion, usage templates, testing with SetArgs.
 
@@ -362,7 +345,7 @@ Use when: the codebase imports `github.com/spf13/cobra`. For configuration layer
 
 ---
 
-### `samber/cc-skills-golang@golang-spf13-viper`
+### `amoniac/skills-golang@golang-spf13-viper`
 
 Layered configuration with spf13/viper — flag > env > file > KV > default precedence, BindPFlag, hot reload, test isolation, remote KV integration.
 
@@ -370,65 +353,9 @@ Use when: the codebase imports `github.com/spf13/viper`. For CLI command structu
 
 ---
 
-## samber/\*
-
-### `samber/cc-skills-golang@golang-samber-do`
-
-See "Dependency Injection" section above.
-
----
-
-### `samber/cc-skills-golang@golang-samber-hot`
-
-In-memory caching with samber/hot — 9 eviction algorithms (LRU, LFU, TinyLFU, W-TinyLFU, S3FIFO, ARC, SIEVE), TTL, loaders, sharding, stale-while-revalidate, Prometheus metrics.
-
-Use when: the codebase imports `github.com/samber/hot`.
-
----
-
-### `samber/cc-skills-golang@golang-samber-lo`
-
-Functional programming helpers with samber/lo — 500+ type-safe generic functions for slices, maps, channels, strings. Immutable (lo), parallel (lop), mutable (lom), iterators (loi), SIMD.
-
-Use when: the codebase imports `github.com/samber/lo`. Not for streaming pipelines (→ `golang-samber-ro`).
-
----
-
-### `samber/cc-skills-golang@golang-samber-mo` 🧠
-
-Monadic types with samber/mo — Option, Result, Either, Future, IO, Task, State for type-safe nullable values, error handling, and functional composition.
-
-Use when: the codebase imports `github.com/samber/mo`.
-
----
-
-### `samber/cc-skills-golang@golang-samber-oops`
-
-Structured error handling with samber/oops — error builders, stack traces, error codes, context attributes, public vs developer messages, panic recovery, APM integration.
-
-Use when: the codebase imports `github.com/samber/oops`.
-
----
-
-### `samber/cc-skills-golang@golang-samber-ro` 🧠
-
-Reactive streams with samber/ro — 150+ type-safe operators, cold/hot observables, 5 subject types, 40+ plugins, automatic backpressure, Go context integration.
-
-Use when: the codebase imports `github.com/samber/ro`. Not for finite slice transforms (→ `golang-samber-lo`).
-
----
-
-### `samber/cc-skills-golang@golang-samber-slog`
-
-Structured logging pipeline with samber/slog-\* packages — multi-handler routing (slog-multi), sampling, formatting, HTTP middleware, 20+ backend sinks.
-
-Use when: the codebase imports any `github.com/samber/slog-*` package.
-
----
-
 ## Testing
 
-### `samber/cc-skills-golang@golang-stretchr-testify`
+### `amoniac/skills-golang@golang-stretchr-testify`
 
 Testing with stretchr/testify — assert, require, mock, and suite packages. Assertions, mock expectations, argument matchers, suite lifecycle, custom matchers.
 
@@ -436,6 +363,6 @@ Use when: the codebase imports `github.com/stretchr/testify`. For test architect
 
 ---
 
-### `samber/cc-skills-golang@golang-testing` ⭐️ 🧠 ⚙️
+### `amoniac/skills-golang@golang-testing` ⭐️ 🧠 ⚙️
 
 See "QA & Performance" section above.

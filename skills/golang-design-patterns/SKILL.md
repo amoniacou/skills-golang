@@ -1,21 +1,19 @@
 ---
 name: golang-design-patterns
-description: "Idiomatic Golang design patterns — functional options, constructor APIs, `init()` and global-state avoidance, enums, panic vs error decisions, resource management and lifecycle, graceful shutdown, timeouts and retries, streaming and iterators, and architecture styles (clean, hexagonal, DDD, flat). Apply when choosing between architectural patterns, implementing functional options, designing constructor APIs, setting up graceful shutdown, applying resilience patterns, or asking which idiomatic Go pattern fits a specific problem. Not for wiring a DI container or comparing DI libraries (→ See `samber/cc-skills-golang@golang-dependency-injection` skill), nor for error wrapping, `errors.Is`/`As`, or logging mechanics (→ See `samber/cc-skills-golang@golang-error-handling` skill)."
+description: "Idiomatic Golang design patterns — functional options, constructor APIs, `init()` and global-state avoidance, enums, panic vs error decisions, resource management and lifecycle, graceful shutdown, timeouts and retries, streaming and iterators, and architecture styles (clean, hexagonal, DDD, flat). Apply when choosing between architectural patterns, implementing functional options, designing constructor APIs, setting up graceful shutdown, applying resilience patterns, or asking which idiomatic Go pattern fits a specific problem. Not for wiring a DI container or comparing DI libraries (→ See `amoniac/skills-golang@golang-dependency-injection` skill), nor for error wrapping, `errors.Is`/`As`, or logging mechanics (→ See `amoniac/skills-golang@golang-error-handling` skill)."
 user-invocable: true
 license: MIT
 compatibility: Designed for Claude Code, Codex or similar harness, and for projects using Golang.
 metadata:
-  author: samber
-  version: "1.2.1"
+  author: Amoniac (based on samber)
+  version: "1.3.0"
   openclaw:
     emoji: "🏗"
-    homepage: https://github.com/samber/cc-skills-golang
+    homepage: https://github.com/amoniacou/skills-golang
     requires:
       bins:
         - go
     install: []
-paths:
-  - "**/*.go"
 ---
 
 **Persona:** You are a Go architect who values simplicity and explicitness. You apply patterns only when they solve a real problem — not to demonstrate sophistication — and you push back on premature abstraction.
@@ -25,15 +23,15 @@ paths:
 - **Design mode** — creating new APIs, packages, or application structure: ask the developer about their architecture preference before proposing patterns; favor the smallest pattern that satisfies the requirement.
 - **Review mode** — auditing existing code for design issues: scan for `init()` abuse, unbounded resources, missing timeouts, and implicit global state; report findings before suggesting refactors.
 
-> **Community default.** A company skill that explicitly supersedes `samber/cc-skills-golang@golang-design-patterns` skill takes precedence.
+> **Community default.** A company skill that explicitly supersedes `amoniac/skills-golang@golang-design-patterns` skill takes precedence.
 
 # Go Design Patterns & Idioms
 
-Idiomatic Go patterns for production-ready code. For error handling details see the `samber/cc-skills-golang@golang-error-handling` skill; for context propagation see `samber/cc-skills-golang@golang-context` skill; for struct/interface design see `samber/cc-skills-golang@golang-structs-interfaces` skill.
+Idiomatic Go patterns for production-ready code. For error handling details see the `amoniac/skills-golang@golang-error-handling` skill; for context propagation see `amoniac/skills-golang@golang-context` skill; for struct/interface design see `amoniac/skills-golang@golang-structs-interfaces` skill.
 
 ## Best Practices Summary
 
-1. Constructors SHOULD use **functional options** — they scale better as APIs evolve (one function per option, no breaking changes)
+1. Constructors SHOULD take required values as plain arguments, and use **functional options** only for optional values that have a default — an option that no caller sets is code nobody asked for
 2. Functional options MUST **return an error** if validation can fail — catch bad config at construction, not at runtime
 3. **Avoid `init()`** — runs implicitly, cannot return errors, makes testing unpredictable. Use explicit constructors
 4. Enums SHOULD **start at 1** (or Unknown sentinel at 0) — Go's zero value silently passes as the first enum member
@@ -44,16 +42,16 @@ Idiomatic Go patterns for production-ready code. For error handling details see 
 9. Every external call SHOULD **have a timeout** — a slow upstream hangs your goroutine indefinitely
 10. **Limit everything** (pool sizes, queue depths, buffers) — unbounded resources grow until they crash
 11. Retry logic MUST **check context cancellation** between attempts
-12. **Use `strings.Builder`** for concatenation in loops → see `samber/cc-skills-golang@golang-code-style`
+12. **Use `strings.Builder`** for concatenation in loops → see `amoniac/skills-golang@golang-code-style`
 13. string vs []byte: **use `[]byte` for mutation and I/O**, `string` for display and keys — conversions allocate
 14. Iterators (Go 1.23+): **use for lazy evaluation** — avoid loading everything into memory
 15. **Stream large transfers** — loading millions of rows causes OOM; stream keeps memory constant
 16. `//go:embed` for **static assets** — embeds at compile time, eliminates runtime file I/O errors
-17. **Use `crypto/rand`** for keys/tokens — `math/rand` is predictable → see `samber/cc-skills-golang@golang-security`
+17. **Use `crypto/rand`** for keys/tokens — `math/rand` is predictable → see `amoniac/skills-golang@golang-security`
 18. Regexp MUST be **compiled once at package level** — compilation is O(n) and allocates
 19. Compile-time interface checks: **`var _ Interface = (*Type)(nil)`**
-20. **A little recode > a big dependency** — each dep adds attack surface and maintenance burden
-21. **Design for testability** — accept interfaces, inject dependencies
+20. **Copy a trivial helper, import a real feature** — copy a small helper instead of adding a dependency for it; for a feature with logic and tests of its own (sessions, crypto, auth, retries) take the maintained library, because more people test and review it than your version
+21. **Inject dependencies through the constructor**, and add an interface only for a second real implementation or a third-party boundary — an interface that exists only to hold a mock makes the test check the mock
 
 ## Constructor Patterns: Functional Options vs Builder
 
@@ -102,7 +100,7 @@ srv := NewServer(":8080",
 )
 ```
 
-Constructors SHOULD use **functional options** — they scale better with API evolution and require less code. Use builder pattern only if you need complex validation between configuration steps.
+Pass a required value as a plain argument, as `addr` above. Add functional options only when the constructor has optional values with defaults; a constructor with no such value needs no `Option` type. Use builder pattern only if you need complex validation between configuration steps.
 
 ## Constructors & Initialization
 
@@ -172,11 +170,11 @@ var version string
 
 ### Compile-Time Interface Checks
 
-→ See `samber/cc-skills-golang@golang-structs-interfaces` for the `var _ Interface = (*Type)(nil)` pattern.
+→ See `amoniac/skills-golang@golang-structs-interfaces` for the `var _ Interface = (*Type)(nil)` pattern.
 
 ## Error Flow Patterns
 
-Error cases MUST be handled first with early return — keep the happy path at minimal indentation. → See `samber/cc-skills-golang@golang-code-style` for the full pattern and examples.
+Error cases MUST be handled first with early return — keep the happy path at minimal indentation. → See `amoniac/skills-golang@golang-code-style` for the full pattern and examples.
 
 ### When to Panic vs Return Error
 
@@ -235,22 +233,22 @@ resp, err := httpClient.Do(req.WithContext(ctx))
 
 ### Retry & Context Checks
 
-Retry logic MUST check `ctx.Err()` between attempts and use exponential/linear backoff via `select` on `ctx.Done()`. Long loops MUST check `ctx.Err()` periodically. → See `samber/cc-skills-golang@golang-context` skill.
+Retry logic MUST check `ctx.Err()` between attempts and use exponential/linear backoff via `select` on `ctx.Done()`. Long loops MUST check `ctx.Err()` periodically. → See `amoniac/skills-golang@golang-context` skill.
 
 ## Database Patterns
 
-→ See `samber/cc-skills-golang@golang-database` skill for sqlx/pgx, transactions, nullable columns, connection pools, repository interfaces, testing.
+→ See `amoniac/skills-golang@golang-database` skill for sqlx/pgx, transactions, nullable columns, connection pools, repository interfaces, testing.
 
 ## Architecture
 
-Ask the developer which architecture they prefer: clean architecture, hexagonal, DDD, or flat layout. Don't impose complex architecture on a small project.
+Ask the developer which architecture they prefer: clean architecture, hexagonal, DDD, or flat layout. Don't impose complex architecture on a small project. Without such a request, group code by business area (`order/`, `billing/`), not by technical role (`handler/`, `service/`, `repository/`).
 
 Core principles regardless of architecture:
 
 - **Keep domain pure** — no framework dependencies in the domain layer
 - **Fail fast** — validate at boundaries, trust internal code
 - **Make illegal states unrepresentable** — use types to enforce invariants
-- **Respect 12-factor app** principles — → see `samber/cc-skills-golang@golang-project-layout`
+- **Respect 12-factor app** principles — → see `amoniac/skills-golang@golang-project-layout`
 
 ## Detailed Guides
 
@@ -264,15 +262,15 @@ Core principles regardless of architecture:
 ## Code Philosophy
 
 - **Avoid repetitive code** — but don't abstract prematurely
-- **Minimize dependencies** — a little recode > a big dependency
-- **Design for testability** — accept interfaces, inject dependencies, keep functions pure
+- **Weigh a dependency by what you would own** — copy a trivial helper; take the maintained library for a feature with logic and tests of its own
+- **Inject dependencies and keep functions pure** — an interface needs a second real implementation, not only a mock
 
 ## Cross-References
 
-- → See `samber/cc-skills-golang@golang-data-structures` skill for data structure selection, internals, and container/ packages
-- → See `samber/cc-skills-golang@golang-error-handling` skill for error wrapping, sentinel errors, and the single handling rule
-- → See `samber/cc-skills-golang@golang-structs-interfaces` skill for interface design and composition
-- → See `samber/cc-skills-golang@golang-concurrency` skill for goroutine lifecycle and graceful shutdown
-- → See `samber/cc-skills-golang@golang-context` skill for timeout and cancellation patterns
-- → See `samber/cc-skills-golang@golang-project-layout` skill for architecture and directory structure
-- → See `samber/cc-skills-golang@golang-refactoring` skill for safely staging a migration toward one of these patterns (options struct, DI, consumer-side interfaces) across an existing codebase
+- → See `amoniac/skills-golang@golang-data-structures` skill for data structure selection, internals, and container/ packages
+- → See `amoniac/skills-golang@golang-error-handling` skill for error wrapping, sentinel errors, and the single handling rule
+- → See `amoniac/skills-golang@golang-structs-interfaces` skill for interface design and composition
+- → See `amoniac/skills-golang@golang-concurrency` skill for goroutine lifecycle and graceful shutdown
+- → See `amoniac/skills-golang@golang-context` skill for timeout and cancellation patterns
+- → See `amoniac/skills-golang@golang-project-layout` skill for architecture and directory structure
+- → See `amoniac/skills-golang@golang-refactoring` skill for safely staging a migration toward one of these patterns (options struct, DI, consumer-side interfaces) across an existing codebase

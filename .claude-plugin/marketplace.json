@@ -1,0 +1,15 @@
+{
+    "name": "amoniac-skills-golang",
+    "description": "AI Agent Skills for production-ready Go projects",
+    "owner": {
+        "name": "Amoniac",
+        "url": "https://github.com/amoniacou"
+    },
+    "plugins": [
+        {
+            "name": "skills-golang",
+            "source": "./",
+            "description": "AI Agent Skills for production-ready Go projects"
+        }
+    ]
+}

@@ -14,11 +14,13 @@
 
 Architecture complexity MUST match project scope — don't over-architect small projects. When starting a new project, ask the developer what architecture they prefer:
 
-| Project Size | Recommended Approach |
+| Project | Recommended Approach |
 | --- | --- |
-| Script / small CLI (<500 lines) | Flat `main.go` + a few files, no layers |
-| Medium service (500-5K lines) | Simple layered: `handler/`, `service/`, `repository/` |
-| Large service / monolith (5K+ lines) | Clean architecture, hexagonal, or DDD — ask the team |
+| Script / small CLI | Flat `main.go` + a few files, no layers |
+| Service with one business area | One package for that area |
+| Service with several business areas | One package for each bounded context (`order/`, `billing/`), as in [DDD](./ddd.md) |
+
+Group code by business area (`order/`, `billing/`), not by technical role (`handler/`, `service/`, `repository/`). A change to orders then stays in one package; with packages by role the same change touches each of them. Add clean or hexagonal layering only when the developer asks for it.
 
 A 100-line CLI does not need a domain layer, ports and adapters, or dependency injection frameworks. Start simple and refactor when complexity demands it.
 
@@ -120,7 +122,7 @@ func NewEmail(raw string) (Email, error) {
 
 ## Detailed Architecture Guides
 
-For projects that warrant a formal architecture (typically 5K+ lines), see the dedicated guides:
+For projects that warrant a formal architecture, see the dedicated guides:
 
 - [Domain-Driven Design (DDD)](./ddd.md) — aggregates, value objects, bounded contexts
 - [Clean Architecture](./clean-architecture.md) — use cases, dependency rule, layered adapters
@@ -128,7 +130,7 @@ For projects that warrant a formal architecture (typically 5K+ lines), see the d
 
 ## 12-Factor App Principles
 
-→ See `samber/cc-skills-golang@golang-project-layout` for 12-Factor App conventions.
+→ See `amoniac/skills-golang@golang-project-layout` for 12-Factor App conventions.
 
 ## Explicit Over Implicit
 
@@ -158,4 +160,4 @@ func (h *Handler) HandleRequest(w http.ResponseWriter, r *http.Request) {
 }
 ```
 
-→ See `samber/cc-skills-golang@golang-project-layout` skill for directory structure and layout patterns.
+→ See `amoniac/skills-golang@golang-project-layout` skill for directory structure and layout patterns.

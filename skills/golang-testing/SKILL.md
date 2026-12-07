@@ -1,15 +1,15 @@
 ---
 name: golang-testing
-description: "Production-ready Golang tests — table-driven tests, testify suites and mocks, parallel tests, fuzzing, fixtures, goroutine leak detection with goleak, snapshot testing, code coverage, integration tests, idiomatic test naming. Use when writing or reviewing Go tests, choosing a testing approach, setting up Go test CI, or debugging flaky/slow tests. For testify-specific APIs see `samber/cc-skills-golang@golang-stretchr-testify`; for measurement methodology see `samber/cc-skills-golang@golang-benchmark`."
+description: "Production-ready Golang tests — table-driven tests, testify suites, Ginkgo and Gomega suites, integration tests against real dependencies, parallel tests, fuzzing, fixtures, goroutine leak detection with goleak, snapshot testing, code coverage, mutation testing with gooze, idiomatic test naming. Use when writing or reviewing Go tests, choosing a testing approach, setting up Go test CI, or debugging flaky/slow tests. For testify-specific APIs see `amoniac/skills-golang@golang-stretchr-testify`; for measurement methodology see `amoniac/skills-golang@golang-benchmark`."
 user-invocable: true
 license: MIT
 compatibility: Designed for Claude Code, Codex or similar harness, and for projects using Golang.
 metadata:
-  author: samber
-  version: "1.4.0"
+  author: Amoniac (based on samber)
+  version: "1.5.0"
   openclaw:
     emoji: "🧪"
-    homepage: https://github.com/samber/cc-skills-golang
+    homepage: https://github.com/amoniacou/skills-golang
     requires:
       bins:
         - go
@@ -18,8 +18,6 @@ metadata:
       - kind: go
         package: github.com/cweill/gotests/gotests@latest
         bins: [gotests]
-paths:
-  - "**/*.go"
 ---
 
 **Persona:** You are a Go engineer who treats tests as executable specifications. You write tests to constrain behavior, not to hit coverage targets.
@@ -32,10 +30,10 @@ paths:
 
 - **Write mode** — generating new tests for existing or new code. Work sequentially through the code under test; use `gotests` to scaffold table-driven tests, then enrich with edge cases and error paths.
 - **Review mode** — reviewing a PR's test changes. Focus on the diff: check coverage of new behaviour, assertion quality, table-driven structure, and absence of flakiness patterns. Sequential.
-- **Audit mode** — auditing an existing test suite for gaps, flakiness, or bad patterns (order-dependent tests, missing `t.Parallel()`, implementation-detail coupling). Launch up to 3 parallel sub-agents split by concern: (1) unit test quality and coverage gaps, (2) integration test isolation and build tags, (3) goroutine leaks and race conditions.
+- **Audit mode** — auditing an existing test suite for gaps, flakiness, or bad patterns (order-dependent tests, state shared between tests, mocks of the project's own code, implementation-detail coupling). Launch up to 3 parallel sub-agents split by concern: (1) unit test quality and coverage gaps, (2) integration test isolation, (3) goroutine leaks and race conditions.
 - **Debug mode** — a test is failing or flaky. Work sequentially: reproduce reliably, isolate the failing assertion, trace the root cause in production code or test setup.
 
-> **Community default.** A company skill that explicitly supersedes `samber/cc-skills-golang@golang-testing` skill takes precedence.
+> **Community default.** A company skill that explicitly supersedes `amoniac/skills-golang@golang-testing` skill takes precedence.
 
 **Dependencies:**
 
@@ -48,29 +46,31 @@ This skill guides the creation of production-ready tests for Go applications. Fo
 ## Best Practices Summary
 
 1. Table-driven tests MUST use named subtests -- every test case needs a `name` field passed to `t.Run`
-2. Integration tests MUST use build tags (`//go:build integration`) to separate from unit tests
+2. Most tests SHOULD be integration tests that drive the public entry point against the real dependency (database, broker, API server) -- a test against a mock proves only that the code calls the mock
 3. Tests MUST NOT depend on execution order -- each test MUST be independently runnable
-4. Independent tests SHOULD use `t.Parallel()` when possible
+4. Every test MUST own its resources (generated names, its own database or namespace) -- isolation is what makes a parallel run safe; when state cannot be isolated, run sequentially and show it in the Makefile (`go test -p=1`)
 5. Tests MUST assert observable behavior and public API contracts, not implementation details -- a test coupled to internals turns every refactor into a test rewrite while proving nothing about the contract
-6. Packages with goroutines SHOULD use `goleak.VerifyTestMain` in `TestMain` to detect goroutine leaks
-7. Use testify as helpers, not a replacement for standard library
-8. Mock interfaces, not concrete types
-9. Keep unit tests fast (< 1ms), use build tags for integration tests
+6. Packages with goroutines SHOULD detect goroutine leaks: `goleak.VerifyTestMain` in `TestMain`, or Gomega `gleak` in a Ginkgo suite
+7. Use testify or Gomega as helpers, not a replacement for standard library
+8. A mock or a fake is for a failure that the real dependency cannot produce on demand, and for a third-party API -- never mock the project's own code
+9. Reserve pure unit tests for pure functions; put a build tag only on a tier that `go test` cannot start itself (a cluster, a live third-party account)
 10. Run tests with race detection in CI
 11. Include examples as executable documentation
 12. Test files MUST be named after the source file under test, not after the function or method being tested
 13. Test functions SHOULD appear in the same order as the functions/methods they test in the source file
+14. Tests SHOULD be written in the external test package (`package foo_test`) -- it reaches the code only through what callers reach
+15. Tests MUST NOT `time.Sleep` to wait -- wait for the event or the condition with a deadline
 
 ## Test Structure and Organization
 
 ### File Conventions
 
 ```go
-// package_test.go - tests in same package (white-box, access unexported)
-package mypackage
-
-// mypackage_test.go - tests in test package (black-box, public API only)
+// default: external test package, reaches the code only through its exported API
 package mypackage_test
+
+// exception: same package, when the test must substitute an unexported seam
+package mypackage
 ```
 
 Name the test file after the source file it tests, not after the function or method under test. Go's convention is one test file per source file (`foo.go` -> `foo_test.go`), because tools (`go test`, coverage reports, IDE "jump to test" navigation, `gotests`) and reviewers all resolve tests by source file, not by symbol. A source file usually declares several functions/methods; splitting its tests by symbol name scatters them across many files and breaks that file-to-file mapping.
@@ -169,99 +169,42 @@ func TestCalculatePrice(t *testing.T) {
 
 Verify with a deliberately-broken case: if `go test -v -run TestName` shows `--- FAIL: TestName` but every `--- PASS: TestName/subtest_name` line still says PASS, the assert scope is leaking.
 
-## Unit Tests
+## Test Levels
 
-Unit tests should be fast (< 1ms), isolated (no external dependencies), and deterministic.
+| Code under test | Level |
+| --- | --- |
+| Logic with no I/O | Unit test |
+| The package plus its database, broker or API server | Integration test against the real dependency (the default) |
+| A third-party API that the project does not own | Record and replay, or an HTTP mock |
+
+## Suites
+
+One suite file for each package (`foo_suite_test.go` or `suite_test.go`) holds what all tests of the package share: the connections, the server under test, the cleanup between tests. Two shapes fit, and a project uses one of them for all its packages:
+
+| Shape | Suite | Subtest | Assertions |
+| --- | --- | --- | --- |
+| testify | `suite.Suite` struct, `suite.Run(t, new(APISuite))`, `SetupSuite`, `TearDownTest` | `s.Run("returns 404 for an unknown table", ...)` | `s.Require().NoError(err)`, `s.Equal(want, got)` |
+| Ginkgo + Gomega | `RunSpecs(t, "API")`, `BeforeSuite`, `AfterSuite` | `Describe`, `It`, `DescribeTable` with `Entry` | `Expect(got).To(Equal(want))` |
+
+The two mix: pass `GinkgoT()` to testify (`assert.Equal(GinkgoT(), want, got)`) or to a helper that takes `*testing.T`, and `GinkgoTB()` to one that takes `testing.TB`. Name a subtest after the behavior, not after the function.
 
 ## Testing HTTP Handlers
 
 Use `httptest` for handler tests with table-driven patterns. See [HTTP Testing](./references/http-testing.md) for examples with request/response bodies, query parameters, headers, and status code assertions.
 
-## Goroutine Leak Detection with goleak
+## Goroutine Leak Detection
 
-Use `go.uber.org/goleak` to detect leaking goroutines, especially for concurrent code:
+Check that a test of concurrent code leaves no goroutine alive: `goleak.VerifyTestMain(m)` in `TestMain` with the `testing` package and testify, and the `gleak` package of Gomega in a Ginkgo suite.
 
-```go
-import (
-    "testing"
-    "go.uber.org/goleak"
-)
-
-func TestMain(m *testing.M) {
-    goleak.VerifyTestMain(m)
-}
-```
-
-To exclude specific goroutine stacks (for known leaks or library goroutines):
-
-```go
-func TestMain(m *testing.M) {
-    goleak.VerifyTestMain(m,
-        goleak.IgnoreCurrent(),
-    )
-}
-```
-
-Or per-test:
-
-```go
-func TestWorkerPool(t *testing.T) {
-    defer goleak.VerifyNone(t)
-    // ... test code ...
-}
-```
+→ See [Goroutine Leak Detection](./references/goroutine-leaks.md) for the setup of both, per-test checks, and how to exclude the goroutines of a dependency.
 
 ## testing/synctest for Deterministic Goroutine Testing
 
 `testing/synctest` (Go 1.25+) provides deterministic tests for goroutines, timers, deadlines, and context cancellation. Time advances only when all goroutines are blocked, making ordering predictable.
 
-When to use `synctest` instead of real time:
+Use it for code with timers, deadlines or tickers, and for a test that is flaky because of timing. Use `synctest.Test`, not the experimental `synctest.Run` of Go 1.24.
 
-- Testing concurrent code with time-based operations (time.Sleep, time.After, time.Ticker)
-- When race conditions need to be reproducible
-- When tests are flaky due to timing issues
-
-```go
-import (
-    "context"
-    "testing"
-    "testing/synctest"
-    "time"
-)
-
-func TestContextTimeout(t *testing.T) {
-    synctest.Test(t, func(t *testing.T) {
-        const timeout = 5 * time.Second
-
-        ctx, cancel := context.WithTimeout(t.Context(), timeout)
-        defer cancel()
-
-        time.Sleep(timeout - time.Nanosecond)
-        synctest.Wait()
-        if err := ctx.Err(); err != nil {
-            t.Fatalf("before timeout: %v", err)
-        }
-
-        time.Sleep(time.Nanosecond)
-        synctest.Wait()
-        if err := ctx.Err(); err != context.DeadlineExceeded {
-            t.Fatalf("after timeout: got %v, want DeadlineExceeded", err)
-        }
-    })
-}
-```
-
-Use `synctest.Test` in Go 1.25+ and later. Do not use the old Go 1.24 experimental `synctest.Run` API in Go 1.25+ code. If a module explicitly targets Go 1.24 and opts into `GOEXPERIMENT=synctest`, use the old API only as a compatibility fallback.
-
-Key differences in `synctest`:
-
-- `time.Sleep` advances synthetic time instantly when the goroutine blocks
-- `time.After` fires when synthetic time reaches the duration
-- All goroutines run to blocking points before time advances
-- Test execution is deterministic and repeatable
-- Go 1.27+ adds `synctest.Sleep(d)` as a direct helper to advance the bubble's fake clock, equivalent to `time.Sleep(d)` followed by `synctest.Wait()` but without needing a real goroutine to block on
-
-Go 1.27+ also adds `httptest.NewTestServer()`, an in-memory fake-network variant of `httptest.NewServer` that composes with `synctest` — no real socket, so server tests can run inside a `synctest.Test` bubble instead of needing `httptest.NewServer` plus real timers.
+→ See [testing/synctest](./references/synctest.md) for an example, the rules of synthetic time, and the Go 1.27 additions (`synctest.Sleep`, `httptest.NewTestServer`).
 
 ## Test Timeouts
 
@@ -273,7 +216,7 @@ Write benchmarks as sub-benchmarks (`b.Run` per variant) so each variant gets it
 
 → See [Benchmarks in a Test Suite](./references/benchmarks.md) for the code shape and size-parameterized examples.
 
-→ See `samber/cc-skills-golang@golang-benchmark` skill for measurement methodology: `benchstat`, profiling from benchmarks, and CI regression detection.
+→ See `amoniac/skills-golang@golang-benchmark` skill for measurement methodology: `benchstat`, profiling from benchmarks, and CI regression detection.
 
 ## Go 1.26+: test artifacts
 
@@ -300,7 +243,7 @@ Available on `*testing.T`, `*testing.B`, and `*testing.F` in Go 1.26+.
 
 ## Parallel Tests
 
-Use `t.Parallel()` to run tests concurrently:
+Tests that own their resources can run in parallel. Plain `testing` and testify tests call `t.Parallel()`; a Ginkgo suite does not, because `ginkgo -p` distributes the specs across worker processes, each with its own memory.
 
 ```go
 func TestParallelOperations(t *testing.T) {
@@ -356,9 +299,17 @@ Generate a profile with `go test -coverprofile=coverage.out ./...`, then read th
 
 → See [Code Coverage](./references/coverage.md) for coverage modes, `-coverpkg`, and reporting pitfalls.
 
+## Mutation Testing
+
+Check the tests with `gooze`: it changes one small thing in the source and runs the tests of the package, and a mutant that no test fails on has survived. Run it on the package under work, with `--diff HEAD` before a commit and with `--diff main` before a pull request. Kill a survivor with a test of behavior through the public entry point — never by fitting the code or an existing test to the tool.
+
+→ Read [Mutation Testing](./references/mutation-testing.md) before a mutation run or before fixing a survivor: commands, statuses, the rules for a survivor, `//gooze:ignore`, and a Make target.
+
 ## Integration Tests
 
-Use build tags to separate integration tests from unit tests:
+Drive the package through its public entry point against the real dependency: a container (docker-compose, testcontainers) or a server in the test process. Reset the data before each test and give each test its own names, so one test never reads what a different test wrote. In CI a missing dependency MUST fail the test, not skip it — a skipped suite stops running and nobody notices.
+
+A build tag belongs only to a tier that `go test` cannot start itself:
 
 ```go
 //go:build integration
@@ -376,7 +327,7 @@ func TestDatabaseIntegration(t *testing.T) {
 }
 ```
 
-Run integration tests separately:
+Run that tier separately:
 
 ```bash
 go test -tags=integration ./...
@@ -384,24 +335,24 @@ go test -tags=integration ./...
 
 For Docker Compose fixtures, SQL schemas, and integration test suites, see [Integration Testing](./references/integration-testing.md).
 
-## Mocking
+## Mocks and Fakes
 
-Mock interfaces, not concrete types. Define interfaces where consumed, then create mock implementations.
+First try to cause the failure for real — cancel the subscription, close the connection, stop the container — and assert on how the code reacts. Use a mock or a fake only for a failure that cannot be caused reliably, and for a third-party API (`httpmock`, record and replay). Never mock the project's own code, because the test then checks the mock. For a side effect such as mail, give the boundary an interface with a second real implementation that writes each message to a file, and assert on the file.
 
-For mock patterns, test fixtures, and time mocking, see [Mocking](./references/mocking.md).
+For that pattern, test fixtures and time mocking, see [Fakes, Test Fixtures and Time Mocking](./references/mocking.md).
 
 ## Enforce with Linters
 
-Many test best practices are enforced automatically by linters: `thelper`, `paralleltest`, `testifylint`. See the `samber/cc-skills-golang@golang-lint` skill for configuration and usage.
+Many test best practices are enforced automatically by linters: `thelper`, `paralleltest`, `testifylint`. See the `amoniac/skills-golang@golang-lint` skill for configuration and usage.
 
 ## Cross-References
 
-- → See `samber/cc-skills-golang@golang-stretchr-testify` skill for detailed testify API (assert, require, mock, suite)
-- → See `samber/cc-skills-golang@golang-database` skill (testing.md) for database integration test patterns
-- → See `samber/cc-skills-golang@golang-concurrency` skill for goroutine leak detection with goleak
-- → See `samber/cc-skills-golang@golang-continuous-integration` skill for CI test configuration and GitHub Actions workflows
-- → See `samber/cc-skills-golang@golang-lint` skill for testifylint and paralleltest configuration
-- → See `samber/cc-skills-golang@golang-continuous-integration` skill for automated AI-driven code review in CI using these guidelines
+- → See `amoniac/skills-golang@golang-stretchr-testify` skill for detailed testify API (assert, require, mock, suite)
+- → See `amoniac/skills-golang@golang-database` skill (testing.md) for database integration test patterns
+- → See `amoniac/skills-golang@golang-concurrency` skill for goroutine leak detection with goleak
+- → See `amoniac/skills-golang@golang-continuous-integration` skill for CI test configuration and GitHub Actions workflows
+- → See `amoniac/skills-golang@golang-lint` skill for testifylint and paralleltest configuration
+- → See `amoniac/skills-golang@golang-continuous-integration` skill for automated AI-driven code review in CI using these guidelines
 
 ## Quick Reference
 
@@ -419,5 +370,4 @@ go test -race ./...                    # race detection
 go test -cover ./...                   # coverage summary
 go test -bench=. -benchmem ./...       # benchmarks
 go test -fuzz=FuzzName ./...           # fuzzing
-go test -tags=integration ./...        # integration tests
 ```

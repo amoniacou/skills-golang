@@ -131,7 +131,8 @@ func TestUserService(t *testing.T) {
     var svc *UserService
 
     app := fxtest.New(t,
-        fx.Provide(NewMockUserStore),
+        InfraModule,
+        fx.Provide(NewUserStore),
         fx.Provide(NewUserService),
         fx.Populate(&svc),
     )

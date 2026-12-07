@@ -80,8 +80,6 @@ INSERT INTO orders (user_id, amount, status) VALUES
 ## Using Fixtures in Tests
 
 ```go
-//go:build integration
-
 package database_test
 
 import (
@@ -105,13 +103,23 @@ func (s *DatabaseTestSuite) SetupSuite() {
         s.T().Fatalf("failed to start docker-compose: %v", err)
     }
 
-    time.Sleep(5 * time.Second)
-
     db, err := sql.Open("postgres", "postgres://test:test@localhost:5433/testdb?sslmode=disable")
     if err != nil {
         s.T().Fatalf("failed to connect to database: %v", err)
     }
     s.db = db
+
+    timeout := 30 * time.Second
+    if v := os.Getenv("DATABASE_TIMEOUT"); v != "" {
+        timeout, err = time.ParseDuration(v)
+        if err != nil {
+            s.T().Fatalf("invalid DATABASE_TIMEOUT: %v", err)
+        }
+    }
+
+    s.Require().Eventually(func() bool {
+        return db.Ping() == nil
+    }, timeout, 200*time.Millisecond, "database is not ready")
 
     schema, _ := os.ReadFile("testdata/schema.sql")
     _, err = db.Exec(string(schema))

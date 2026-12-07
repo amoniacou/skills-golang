@@ -6,7 +6,7 @@ Wire generates plain Go constructor calls, so tests work directly on the constru
 
 - [Unit Tests: Plain Constructor Injection](#unit-tests-plain-constructor-injection)
 - [Test Injectors: Swapping Providers](#test-injectors-swapping-providers)
-- [Passing Mocks as Injector Arguments](#passing-mocks-as-injector-arguments)
+- [Passing a Fake as an Injector Argument](#passing-a-fake-as-an-injector-argument)
 - [CI: Detecting Stale `wire_gen.go`](#ci-detecting-stale-wire_gengo)
 - [Testing Interface Bindings](#testing-interface-bindings)
 - [Table-Driven Tests Without Wire](#table-driven-tests-without-wire)
@@ -17,9 +17,9 @@ The generated code has no wire dependency. Test constructors directly:
 
 ```go
 func TestUserService_GetUser(t *testing.T) {
-    mockStore := &MockUserStore{users: map[int64]*User{1: &User{ID: 1, Name: "Alice"}}}
+    store := newTestUserStore(t, &User{ID: 1, Name: "Alice"})
     cache := newTestRedis(t)
-    svc := service.NewUserService(mockStore, cache)
+    svc := service.NewUserService(store, cache)
 
     u, err := svc.GetUser(context.Background(), 1)
     require.NoError(t, err)
@@ -27,11 +27,11 @@ func TestUserService_GetUser(t *testing.T) {
 }
 ```
 
-Pass mocks directly as constructor arguments. No wire, no container, no file to generate. This is the idiomatic approach for unit tests.
+Pass the dependencies directly as constructor arguments: the real ones by default, a fake only for a failure that cannot be caused for real or for a third-party API. No wire, no container, no file to generate.
 
 ## Test Injectors: Swapping Providers
 
-For integration or component tests where you want the full wired graph but with selected dependencies replaced, create a test-only injector in a `_test.go` file.
+For integration or component tests where you want the full wired graph but with selected dependencies replaced, create a test-only injector in a `_test.go` file. Replace a dependency only at a third-party boundary, or to cause a failure that the real dependency cannot produce.
 
 ```go
 // app_test.go
@@ -44,12 +44,13 @@ import (
     "github.com/google/wire"
 )
 
-// TestSet replaces real infra with in-memory fakes
+// TestSet replaces the third-party mailer with a fake
 var TestSet = wire.NewSet(
     NewTestConfig,
-    NewInMemoryUserStore,
-    wire.Bind(new(repo.UserStore), new(*InMemoryUserStore)),
+    repo.RepoSet,
     NewTestRedis,
+    NewFakeMailer,
+    wire.Bind(new(notification.Mailer), new(*FakeMailer)),
 )
 
 func InitTestApp(t *testing.T) (*App, func(), error) {
@@ -69,7 +70,7 @@ func TestApp_GetUser(t *testing.T) {
     require.NoError(t, err)
     defer cleanup()
 
-    // test against the fully-wired app with fake dependencies
+    // test against the fully-wired app with the mailer faked
     u, err := app.GetUser(context.Background(), 1)
     require.NoError(t, err)
     assert.NotNil(t, u)
@@ -78,24 +79,24 @@ func TestApp_GetUser(t *testing.T) {
 
 Run `wire ./...` to generate `wire_gen.go` — the test injector is included because the `_test.go` file is compiled as part of the package during `go test`.
 
-**Key pattern from upstream best practices:** Prefer creating a test-only provider set over passing mocks as injector arguments (though both work). The set approach keeps the test injector composable.
+**Key pattern from upstream best practices:** Prefer creating a test-only provider set over passing fakes as injector arguments (though both work). The set approach keeps the test injector composable.
 
-## Passing Mocks as Injector Arguments
+## Passing a Fake as an Injector Argument
 
-An alternative to a test set: pass the mock directly as an injector parameter. Wire treats it as a pre-built provider.
+An alternative to a test set: pass the fake directly as an injector parameter. Wire treats it as a pre-built provider.
 
 ```go
 //go:build wireinject
 
-func InitTestApp(store repo.UserStore) (*App, func(), error) {
-    wire.Build(config.ConfigSet, service.ServiceSet, NewApp)
+func InitTestApp(mailer notification.Mailer) (*App, func(), error) {
+    wire.Build(config.ConfigSet, repo.RepoSet, service.ServiceSet, NewApp)
     return nil, nil, nil
 }
 
 // Test
 func TestApp(t *testing.T) {
-    mock := &MockUserStore{}
-    app, cleanup, err := InitTestApp(mock)
+    fake := &FakeMailer{}
+    app, cleanup, err := InitTestApp(fake)
     require.NoError(t, err)
     defer cleanup()
     // ...
@@ -158,19 +159,19 @@ Wire is an initialization tool. Once the object graph is built, table-driven tes
 
 ```go
 func TestUserService(t *testing.T) {
+    store := newTestUserStore(t, &User{ID: 1, Name: "Alice"})
     cases := []struct {
-        name  string
-        id    int64
-        users map[int64]*User
-        want  string
-        err   bool
+        name string
+        id   int64
+        want string
+        err  bool
     }{
-        {"found", 1, map[int64]*User{1: &User{Name: "Alice"}}, "Alice", false},
-        {"not found", 99, nil, "", true},
+        {"found", 1, "Alice", false},
+        {"not found", 99, "", true},
     }
     for _, tc := range cases {
         t.Run(tc.name, func(t *testing.T) {
-            svc := service.NewUserService(&MockUserStore{users: tc.users}, nil)
+            svc := service.NewUserService(store, nil)
             u, err := svc.GetUser(context.Background(), tc.id)
             if tc.err { require.Error(t, err); return }
             assert.Equal(t, tc.want, u.Name)

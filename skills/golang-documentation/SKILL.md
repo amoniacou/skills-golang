@@ -5,17 +5,15 @@ user-invocable: true
 license: MIT
 compatibility: Designed for Claude Code, Codex or similar harness, and for projects using Golang.
 metadata:
-  author: samber
-  version: "1.3.2"
+  author: Amoniac (based on samber)
+  version: "1.4.0"
   openclaw:
     emoji: "📝"
-    homepage: https://github.com/samber/cc-skills-golang
+    homepage: https://github.com/amoniacou/skills-golang
     requires:
       bins:
         - go
     install: []
-paths:
-  - "**/*.go"
 ---
 
 **Persona:** You are a Go technical writer and API designer. You treat documentation as a first-class deliverable — accurate, example-driven, and written for the reader who has never seen this codebase before.
@@ -27,7 +25,7 @@ paths:
 - **Write mode** — generating or filling in missing documentation (doc comments, README, CONTRIBUTING, CHANGELOG, llms.txt). Work sequentially through the checklist in Step 2, or parallelize across packages/files using sub-agents.
 - **Review mode** — auditing existing documentation for completeness, accuracy, and style. Use up to 5 parallel sub-agents: one per documentation layer (doc comments, README, CONTRIBUTING, CHANGELOG, library-specific extras).
 
-> **Community default.** A company skill that explicitly supersedes `samber/cc-skills-golang@golang-documentation` skill takes precedence.
+> **Community default.** A company skill that explicitly supersedes `amoniac/skills-golang@golang-documentation` skill takes precedence.
 
 # Go Documentation
 
@@ -35,9 +33,9 @@ Write documentation that serves both humans and AI agents. Good documentation ma
 
 ## Cross-References
 
-- See `samber/cc-skills-golang@golang-naming` skill for naming conventions in doc comments.
-- See `samber/cc-skills-golang@golang-testing` skill for Example test functions.
-- See `samber/cc-skills-golang@golang-project-layout` skill for where documentation files belong.
+- See `amoniac/skills-golang@golang-naming` skill for naming conventions in doc comments.
+- See `amoniac/skills-golang@golang-testing` skill for Example test functions.
+- See `amoniac/skills-golang@golang-project-layout` skill for where documentation files belong.
 - See `samber/cc-skills@humanizer-en-asd-ste100` skill for strict, controlled English prose (ASD-STE100) when documentation demands maximal clarity and unambiguity.
 
 ## Writing Principles
@@ -108,7 +106,7 @@ When documenting a large codebase with many packages, use up to 5 parallel sub-a
 
 Every exported function and method MUST have a doc comment. Document complex internal functions too. Skip test functions.
 
-The comment starts with the function name and a verb phrase. Focus on **why** and **when**, not restating what the code already shows. The code tells you _what_ happens — the comment should explain _why_ it exists, _when_ to use it, _what constraints_ apply, and _what can go wrong_. Include parameters, return values, error cases, and a usage example:
+The comment starts with the function name and a verb phrase. Write the contract for the caller: what the function does, which errors it returns, and each constraint that the signature does not show. Do not explain why the code is written the way it is — a name, a type or a smaller function must make that clear. Include parameters, return values, error cases, and a usage example:
 
 ```go
 // CalculateDiscount computes the final price after applying tiered discounts.
@@ -181,7 +179,7 @@ For Go libraries, add these on top of the basics:
 - **Go Playground demos** — create runnable demos and link them in doc comments with `// Play: https://go.dev/play/p/xxx`. Use a Go Playground integration when one is available to create and share playground URLs.
 - **Example test functions** — write `func ExampleXxx()` in `_test.go` files. These are executable documentation verified by `go test`.
 - **Generous code examples** — include multiple examples in doc comments showing common use cases.
-- **godoc** — your doc comments render on [pkg.go.dev](https://pkg.go.dev). Use `go doc` locally to preview; to inspect how a published package renders its docs, symbols, and examples, → See `samber/cc-skills-golang@golang-pkg-go-dev` skill.
+- **godoc** — your doc comments render on [pkg.go.dev](https://pkg.go.dev). Use `go doc` locally to preview; to inspect how a published package renders its docs, symbols, and examples, → See `amoniac/skills-golang@golang-pkg-go-dev` skill.
 - **Documentation website** — for large libraries, consider Docusaurus or MkDocs Material with sections: Getting Started, Tutorial, How-to Guides, Reference, Explanation.
 - **Register for discoverability** — add to Context7, DeepWiki, OpenDeep, zRead. Even for private libraries.
 

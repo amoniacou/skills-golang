@@ -1,6 +1,6 @@
 # Distributed Tracing with OpenTelemetry
 
-→ See `samber/cc-skills-golang@golang-context` skill for propagating context across service boundaries. → See `samber/cc-skills-golang@golang-samber-oops` skill for structured errors with stack traces in spans.
+→ See `amoniac/skills-golang@golang-context` skill for propagating context across service boundaries.
 
 When using the OpenTelemetry Go SDK, refer to the library's official documentation for up-to-date API signatures and examples.
 
@@ -11,7 +11,6 @@ When using the OpenTelemetry Go SDK, refer to the library's official documentati
 - [Creating Spans](#creating-spans)
 - [HTTP Middleware with `otelhttp`](#http-middleware-with-otelhttp)
 - [Span Status and Recording Errors](#span-status-and-recording-errors)
-- [Structured Errors with `samber/oops`](#structured-errors-with-samberoops)
 - [Trace Sampling](#trace-sampling)
 - [Cost of Tracing](#cost-of-tracing)
 
@@ -144,38 +143,6 @@ if err != nil {
     return err
 }
 ```
-
-## Structured Errors with `samber/oops`
-
-Standard Go errors lose critical debugging information: there's no stack trace, no structured context, and no way to attach request-scoped metadata. When an error surfaces in a trace, you see `"connection refused"` but not where it originated or which user/tenant was affected.
-
-[`samber/oops`](https://github.com/samber/oops) is a drop-in error library that fills these gaps. Every `oops` error carries a stack trace, structured attributes, and integrates naturally with both OpenTelemetry spans and `slog`:
-
-```go
-import "github.com/samber/oops"
-
-func (s *OrderService) Create(ctx context.Context, req CreateOrderRequest) (*Order, error) {
-    ctx, span := tracer.Start(ctx, "OrderService.Create")
-    defer span.End()
-
-    order, err := s.repo.Insert(ctx, req.ToOrder())
-    if err != nil {
-        // oops wraps the error with stack trace, structured context, and error code
-        return nil, oops.
-            In("order-service").
-            Code("order_insert_failed").
-            With("order_id", req.OrderID).
-            With("user_id", req.UserID).
-            Wrapf(err, "inserting order")
-    }
-
-    return order, nil
-}
-```
-
-When this error is logged or recorded on a span, you get the full stack trace, the domain (`order-service`), an error code (`order_insert_failed`), and structured attributes (`order_id`, `user_id`) — all machine-parseable and searchable in your observability platform.
-
-`oops` errors work with `span.RecordError()`, `errors.Is`/`errors.As`, and `slog` — see the `samber/cc-skills-golang@golang-error-handling` and `samber/cc-skills-golang@golang-samber-oops` skills for full usage patterns.
 
 ## Trace Sampling
 
